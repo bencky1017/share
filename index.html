@@ -22,9 +22,11 @@
 
   .btn {
     padding: 8px 16px; border: none; border-radius: 8px; cursor: pointer;
-    font-size: 14px; font-weight: 500; transition: opacity .2s;
+    font-size: 14px; font-weight: 500; transition: opacity .2s, transform .1s;
   }
-  .btn:hover { opacity: .85; }
+  .btn:hover:not(:disabled) { opacity: .85; }
+  .btn:active:not(:disabled) { transform: scale(.97); }
+  .btn:disabled { opacity: .55; cursor: not-allowed; }
   .btn-primary { background: #2563eb; color: #fff; }
   .btn-secondary { background: #e5e7eb; color: #374151; }
   .btn-sm { padding: 4px 10px; font-size: 12px; }
@@ -34,22 +36,67 @@
     box-shadow: 0 2px 8px rgba(0,0,0,.06); margin-bottom: 20px;
   }
   .upload-card h2 { font-size: 16px; margin-bottom: 14px; }
+
   .drop-zone {
     border: 2px dashed #cbd5e1; border-radius: 10px; padding: 30px 20px;
     text-align: center; color: #64748b; cursor: pointer;
-    transition: border-color .2s, background .2s; margin-bottom: 12px;
+    transition: border-color .2s, background .2s, transform .2s;
+    margin-bottom: 12px;
   }
-  .drop-zone.drag-over { border-color: #2563eb; background: #eff6ff; }
+  .drop-zone:hover { border-color: #94a3b8; }
+  .drop-zone.drag-over {
+    border-color: #2563eb; background: #eff6ff; transform: scale(1.01);
+  }
   .drop-zone p { font-size: 14px; }
   .drop-zone .hint { font-size: 12px; margin-top: 4px; color: #94a3b8; }
 
-  .nickname-row { display: flex; gap: 10px; margin-bottom: 12px; }
+  /* ===== 待上传列表 ===== */
+  .pending-wrap { margin-bottom: 14px; }
+  .pending-header {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 13px; color: #64748b; margin-bottom: 8px;
+  }
+  .pending-list { display: flex; flex-direction: column; gap: 6px; }
+
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeSlideOut {
+    0%   { opacity: 1; transform: translateX(0);    max-height: 60px; }
+    100% { opacity: 0; transform: translateX(30px); max-height: 0;
+           padding-top: 0; padding-bottom: 0; border-width: 0; margin: 0; }
+  }
+
+  .pending-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 12px; background: #f8fafc;
+    border: 1px solid #e2e8f0; border-radius: 8px;
+    overflow: hidden;
+    animation: fadeSlideIn .28s ease;
+  }
+  .pending-item.removing {
+    animation: fadeSlideOut .22s ease forwards;
+  }
+  .pending-item .file-icon { font-size: 16px; }
+  .pending-item .file-name {
+    flex: 1; font-size: 13px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .pending-item .file-size { font-size: 12px; color: #94a3b8; }
+  .pending-item .remove-btn { flex-shrink: 0; }
+
+  .nickname-row { display: flex; gap: 10px; }
   .nickname-row input {
     flex: 1; padding: 10px 12px; border: 1px solid #d1d5db;
     border-radius: 8px; font-size: 14px; outline: none;
+    transition: border-color .2s, box-shadow .2s;
   }
-  .nickname-row input:focus { border-color: #2563eb; }
+  .nickname-row input:focus {
+    border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+  }
 
+  /* ===== 文件列表 ===== */
   .file-card {
     background: #fff; border-radius: 12px; padding: 20px;
     box-shadow: 0 2px 8px rgba(0,0,0,.06);
@@ -58,6 +105,7 @@
   .file-item {
     display: flex; justify-content: space-between; align-items: center;
     padding: 12px 0; border-bottom: 1px solid #f1f5f9; gap: 10px;
+    animation: fadeSlideIn .3s ease;
   }
   .file-item:last-child { border-bottom: none; }
   .file-info { min-width: 0; flex: 1; }
@@ -67,16 +115,32 @@
   }
   .file-meta { font-size: 12px; color: #94a3b8; margin-top: 2px; }
 
+  .file-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+  .rename-input {
+    width: 100%; padding: 6px 8px; font-size: 14px; font-weight: 500;
+    border: 1px solid #2563eb; border-radius: 6px; outline: none;
+    box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+  }
+
+  /* ===== 模态框 ===== */
   .modal-overlay {
     position: fixed; inset: 0; background: rgba(0,0,0,.4);
     display: none; justify-content: center; align-items: center;
     z-index: 100; padding: 16px;
+    animation: fadeIn .18s ease;
   }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
   .modal-overlay.active { display: flex; }
   .modal {
     background: #fff; border-radius: 14px; padding: 28px 24px;
     width: 100%; max-width: 380px;
     box-shadow: 0 20px 60px rgba(0,0,0,.15);
+    animation: popIn .22s cubic-bezier(.2,.9,.3,1.2);
+  }
+  @keyframes popIn {
+    from { opacity: 0; transform: translateY(12px) scale(.96); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
   }
   .modal h2 { font-size: 18px; margin-bottom: 20px; text-align: center; }
   .modal .form-group { margin-bottom: 14px; }
@@ -85,8 +149,11 @@
   .modal input[type="password"] {
     width: 100%; padding: 10px 12px; border: 1px solid #d1d5db;
     border-radius: 8px; font-size: 14px; outline: none;
+    transition: border-color .2s, box-shadow .2s;
   }
-  .modal input:focus { border-color: #2563eb; }
+  .modal input:focus {
+    border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+  }
 
   .checkbox-row {
     display: flex; align-items: center; gap: 6px;
@@ -104,9 +171,10 @@
     position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
     background: #1e293b; color: #fff; padding: 10px 20px;
     border-radius: 8px; font-size: 14px; z-index: 200;
-    opacity: 0; transition: opacity .3s; pointer-events: none;
+    opacity: 0; transition: opacity .3s, transform .3s; pointer-events: none;
+    transform: translate(-50%, 12px);
   }
-  .toast.show { opacity: 1; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
   .empty { text-align: center; color: #94a3b8; font-size: 14px; padding: 30px 0; }
 
@@ -132,8 +200,18 @@
       <p class="hint">支持多个文件同时上传</p>
       <input type="file" id="fileInput" multiple hidden>
     </div>
+
+    <!-- 待上传列表 -->
+    <div class="pending-wrap" id="pendingWrap" style="display:none;">
+      <div class="pending-header">
+        <span id="pendingCount">已选 0 个文件</span>
+        <button class="btn btn-secondary btn-sm" id="clearPendingBtn">全部移除</button>
+      </div>
+      <div class="pending-list" id="pendingList"></div>
+    </div>
+
     <div class="nickname-row">
-      <input type="text" id="nicknameInput" placeholder="文件昵称（可选，留空则使用原文件名）">
+      <input type="text" id="nicknameInput" placeholder="统一昵称（可选，留空则使用原文件名）">
       <button class="btn btn-primary" id="uploadBtn">上传</button>
     </div>
   </div>
@@ -208,6 +286,10 @@
   const uploadArea = $('#uploadArea');
   const dropZone = $('#dropZone');
   const fileInput = $('#fileInput');
+  const pendingWrap = $('#pendingWrap');
+  const pendingList = $('#pendingList');
+  const pendingCount = $('#pendingCount');
+  const clearPendingBtn = $('#clearPendingBtn');
   const nicknameInput = $('#nicknameInput');
   const uploadBtn = $('#uploadBtn');
   const fileListEl = $('#fileList');
@@ -237,11 +319,23 @@
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
   }
 
+  function formatSize(bytes) {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    if (bytes < 1024 * 1024 * 1024) return (bytes / 1024 / 1024).toFixed(1) + ' MB';
+    return (bytes / 1024 / 1024 / 1024).toFixed(2) + ' GB';
+  }
+
   function sanitizeFileName(name) {
     return name.replace(/[^\w.\-\u4e00-\u9fa5]/g, '_');
   }
 
-  // 密码哈希：SHA-256(盐 + 明文)，盐固定放在密码字段前缀中
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
   async function hashPassword(password) {
     const salt = 'share_file_salt_v1';
     const data = new TextEncoder().encode(salt + password);
@@ -251,29 +345,18 @@
       .join('');
   }
 
-  function escapeHtml(str) {
-    const div = document.createElement('div');
-    div.textContent = str;
-    return div.innerHTML;
-  }
-
   // ============================================================
-  // 自定义会话：localStorage 持久化
+  // 会话
   // ============================================================
   function saveSession(user) {
     localStorage.setItem(SESSION_KEY, JSON.stringify(user));
   }
-
   function loadSession() {
     try {
       const raw = localStorage.getItem(SESSION_KEY);
-      if (!raw) return null;
-      return JSON.parse(raw);
-    } catch {
-      return null;
-    }
+      return raw ? JSON.parse(raw) : null;
+    } catch { return null; }
   }
-
   function clearSession() {
     localStorage.removeItem(SESSION_KEY);
   }
@@ -292,6 +375,8 @@
     userArea.innerHTML = `<button class="btn btn-primary" id="showLoginBtn">登录 / 注册</button>`;
     $('#showLoginBtn').onclick = () => openModal('login');
     uploadArea.style.display = 'none';
+    selectedFiles = [];
+    renderPending();
   }
 
   function showLoggedIn() {
@@ -311,13 +396,12 @@
   }
 
   // ============================================================
-  // 登录 / 注册模态框
+  // 登录 / 注册
   // ============================================================
   function openModal(mode) {
     authModal.classList.add('active');
     switchModal(mode);
   }
-
   function closeModal() {
     authModal.classList.remove('active');
     ['loginUsername','loginPassword','regUsername','regPassword','regPasswordConfirm'].forEach(id => {
@@ -325,7 +409,6 @@
       if (el) el.value = '';
     });
   }
-
   function switchModal(mode) {
     if (mode === 'login') {
       modalTitle.textContent = '登录';
@@ -349,15 +432,12 @@
       cb.checked = !cb.checked;
     }
   });
-
   $('#switchToRegister').onclick = () => switchModal('register');
   $('#switchToLogin').onclick = () => switchModal('login');
-
   authModal.addEventListener('click', (e) => {
     if (e.target === authModal) closeModal();
   });
 
-  // ---------- 注册 ----------
   $('#registerBtn').onclick = async () => {
     const username = $('#regUsername').value.trim();
     const password = $('#regPassword').value;
@@ -367,34 +447,20 @@
     if (password.length < 6) { toast('密码至少 6 位'); return; }
     if (password !== confirm) { toast('两次密码不一致'); return; }
 
-    // 先查重
     const { data: exists, error: checkErr } = await supabase
-      .from('share_user')
-      .select('id')
-      .eq('username', username)
-      .maybeSingle();
+      .from('share_user').select('id').eq('username', username).maybeSingle();
 
-    if (checkErr) {
-      toast('注册失败：' + checkErr.message);
-      return;
-    }
-    if (exists) {
-      toast('用户名已存在');
-      return;
-    }
+    if (checkErr) { toast('注册失败：' + checkErr.message); return; }
+    if (exists) { toast('用户名已存在'); return; }
 
     const passwordHash = await hashPassword(password);
-
     const { data: created, error: insertErr } = await supabase
       .from('share_user')
       .insert({ username, password: passwordHash })
-      .select('id, username, create_time')
+      .select('id, username')
       .single();
 
-    if (insertErr) {
-      toast('注册失败：' + insertErr.message);
-      return;
-    }
+    if (insertErr) { toast('注册失败：' + insertErr.message); return; }
 
     currentUser = { id: created.id, username: created.username };
     saveSession(currentUser);
@@ -403,7 +469,6 @@
     toast('注册成功，已自动登录');
   };
 
-  // ---------- 登录 ----------
   $('#loginBtn').onclick = async () => {
     const username = $('#loginUsername').value.trim();
     const password = $('#loginPassword').value;
@@ -412,31 +477,18 @@
     if (!username || !password) { toast('请输入用户名和密码'); return; }
 
     const passwordHash = await hashPassword(password);
-
     const { data, error } = await supabase
       .from('share_user')
       .select('id, username, password')
       .eq('username', username)
       .maybeSingle();
 
-    if (error) {
-      toast('登录失败：' + error.message);
-      return;
-    }
-    if (!data) {
-      toast('用户名不存在');
-      return;
-    }
-    if (data.password !== passwordHash) {
-      toast('密码错误');
-      return;
-    }
+    if (error) { toast('登录失败：' + error.message); return; }
+    if (!data) { toast('用户名不存在'); return; }
+    if (data.password !== passwordHash) { toast('密码错误'); return; }
 
-    if (remember) {
-      localStorage.setItem('remembered_username', username);
-    } else {
-      localStorage.removeItem('remembered_username');
-    }
+    if (remember) localStorage.setItem('remembered_username', username);
+    else localStorage.removeItem('remembered_username');
 
     currentUser = { id: data.id, username: data.username };
     saveSession(currentUser);
@@ -446,40 +498,93 @@
   };
 
   // ============================================================
-  // 上传
+  // 待上传列表渲染 + 动效
   // ============================================================
-  document.addEventListener('click', (e) => {
-    if (e.target.id === 'showLoginBtn') openModal('login');
+  function renderPending() {
+    if (!selectedFiles.length) {
+      pendingWrap.style.display = 'none';
+      pendingList.innerHTML = '';
+      return;
+    }
+    pendingWrap.style.display = 'block';
+    pendingCount.textContent = `已选 ${selectedFiles.length} 个文件`;
+    pendingList.innerHTML = selectedFiles.map((f, i) => `
+      <div class="pending-item" data-index="${i}">
+        <span class="file-icon">📄</span>
+        <span class="file-name" title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</span>
+        <span class="file-size">${formatSize(f.size)}</span>
+        <button class="btn btn-secondary btn-sm remove-btn" data-index="${i}">移除</button>
+      </div>
+    `).join('');
+  }
+
+  // 移除单个（带动画）
+  pendingList.addEventListener('click', (e) => {
+    const btn = e.target.closest('.remove-btn');
+    if (!btn) return;
+    const idx = Number(btn.dataset.index);
+    const item = btn.closest('.pending-item');
+    if (!item || item.dataset.removing) return;
+    item.dataset.removing = '1';
+    item.classList.add('removing');
+    setTimeout(() => {
+      selectedFiles.splice(idx, 1);
+      renderPending();
+    }, 210);
   });
 
+  clearPendingBtn.addEventListener('click', () => {
+    if (!selectedFiles.length) return;
+    // 整列表依次淡出
+    const items = Array.from(pendingList.querySelectorAll('.pending-item'));
+    items.forEach((item, i) => {
+      setTimeout(() => item.classList.add('removing'), i * 40);
+    });
+    setTimeout(() => {
+      selectedFiles = [];
+      renderPending();
+    }, items.length * 40 + 220);
+  });
+
+  // ============================================================
+  // 选择 / 拖拽
+  // ============================================================
   dropZone.addEventListener('click', () => fileInput.click());
 
   dropZone.addEventListener('dragover', (e) => {
     e.preventDefault();
     dropZone.classList.add('drag-over');
   });
-
   dropZone.addEventListener('dragleave', () => {
     dropZone.classList.remove('drag-over');
   });
-
   dropZone.addEventListener('drop', (e) => {
     e.preventDefault();
     dropZone.classList.remove('drag-over');
     const files = Array.from(e.dataTransfer.files);
-    if (files.length) {
-      selectedFiles = files;
-      toast(`已选择 ${files.length} 个文件`);
-    }
+    if (files.length) addFiles(files);
   });
 
   fileInput.addEventListener('change', () => {
-    selectedFiles = Array.from(fileInput.files);
-    if (selectedFiles.length) {
-      toast(`已选择 ${selectedFiles.length} 个文件`);
-    }
+    addFiles(Array.from(fileInput.files));
+    fileInput.value = ''; // 允许重复选择同一文件
   });
 
+  function addFiles(files) {
+    // 避免同名同大小重复添加
+    for (const f of files) {
+      const dup = selectedFiles.some(
+        (s) => s.name === f.name && s.size === f.size && s.lastModified === f.lastModified
+      );
+      if (!dup) selectedFiles.push(f);
+    }
+    renderPending();
+    toast(`已选择 ${selectedFiles.length} 个文件`);
+  }
+
+  // ============================================================
+  // 上传
+  // ============================================================
   uploadBtn.onclick = async () => {
     if (!currentUser) { toast('请先登录'); return; }
     if (!selectedFiles.length) { toast('请先选择文件'); return; }
@@ -488,8 +593,10 @@
     uploadBtn.textContent = '上传中…';
 
     const nicknameRaw = nicknameInput.value.trim();
+    const filesToUpload = [...selectedFiles];
+    const remaining = [];
 
-    for (const file of selectedFiles) {
+    for (const file of filesToUpload) {
       try {
         const originalName = file.name;
         const ext = originalName.includes('.') ? '.' + originalName.split('.').pop() : '';
@@ -499,7 +606,6 @@
         const { error: uploadError } = await supabase.storage
           .from(BUCKET)
           .upload(storagePath, file, { cacheControl: '3600', upsert: false });
-
         if (uploadError) throw uploadError;
 
         const nickname = nicknameRaw || originalName;
@@ -509,18 +615,18 @@
           storage_path: storagePath,
           uploader_id: currentUser.id,
         });
-
         if (dbError) throw dbError;
 
         toast(`“${nickname}”上传成功`);
       } catch (err) {
-        toast(`上传失败：${err.message || err}`);
+        remaining.push(file);
+        toast(`“${file.name}”上传失败：${err.message || err}`);
       }
     }
 
-    selectedFiles = [];
-    fileInput.value = '';
-    nicknameInput.value = '';
+    selectedFiles = remaining;
+    renderPending();
+    if (!remaining.length) nicknameInput.value = '';
     uploadBtn.disabled = false;
     uploadBtn.textContent = '上传';
 
@@ -528,7 +634,7 @@
   };
 
   // ============================================================
-  // 文件列表
+  // 文件列表 + 重命名（仅本人）
   // ============================================================
   async function loadFiles() {
     const { data, error } = await supabase
@@ -540,7 +646,6 @@
       fileListEl.innerHTML = `<div class="empty">加载失败：${error.message}</div>`;
       return;
     }
-
     if (!data || data.length === 0) {
       fileListEl.innerHTML = '<div class="empty">暂无文件，登录后上传第一个文件吧</div>';
       return;
@@ -548,13 +653,14 @@
 
     fileListEl.innerHTML = data.map((f) => {
       const { data: urlData } = supabase.storage
-        .from(BUCKET)
-        .getPublicUrl(f.storage_path);
-
+        .from(BUCKET).getPublicUrl(f.storage_path);
       const publicUrl = urlData?.publicUrl || '#';
 
+      const isOwner =
+        currentUser && String(f.uploader_id) === String(currentUser.id);
+
       return `
-        <div class="file-item">
+        <div class="file-item" data-id="${f.id}">
           <div class="file-info">
             <div class="file-nickname" title="${escapeHtml(f.file_nickname)}">
               ${escapeHtml(f.file_nickname)}
@@ -563,20 +669,99 @@
               原名：${escapeHtml(f.file_name)} · ${formatTime(f.create_time)}
             </div>
           </div>
-          <a href="${publicUrl}" download="${escapeHtml(f.file_nickname)}"
-             class="btn btn-primary btn-sm" target="_blank" rel="noopener">
-            下载
-          </a>
+          <div class="file-actions">
+            ${isOwner
+              ? `<button class="btn btn-secondary btn-sm"
+                         data-action="rename" data-id="${f.id}">重命名</button>`
+              : ''}
+            <a href="${publicUrl}" download="${escapeHtml(f.file_nickname)}"
+               class="btn btn-primary btn-sm" target="_blank" rel="noopener">下载</a>
+          </div>
         </div>
       `;
     }).join('');
+  }
+
+  // 事件委托：重命名
+  fileListEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action="rename"]');
+    if (!btn) return;
+    startRename(btn.dataset.id);
+  });
+
+  function startRename(id) {
+    const row = fileListEl.querySelector(`.file-item[data-id="${id}"]`);
+    if (!row) return;
+    const nicknameEl = row.querySelector('.file-nickname');
+    if (!nicknameEl) return;
+
+    const oldName = nicknameEl.textContent.trim();
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'rename-input';
+    input.value = oldName;
+    nicknameEl.replaceWith(input);
+    input.focus();
+    input.select();
+
+    let done = false;
+    const finish = async (save) => {
+      if (done) return;
+      done = true;
+      const newName = input.value.trim();
+
+      if (save && newName && newName !== oldName) {
+        const ok = await saveRename(id, newName);
+        if (ok) {
+          const span = document.createElement('div');
+          span.className = 'file-nickname';
+          span.title = newName;
+          span.textContent = newName;
+          input.replaceWith(span);
+
+          const a = row.querySelector('a[download]');
+          if (a) a.setAttribute('download', newName);
+          return;
+        }
+      }
+      // 取消或失败：恢复原样
+      const span = document.createElement('div');
+      span.className = 'file-nickname';
+      span.title = oldName;
+      span.textContent = oldName;
+      input.replaceWith(span);
+    };
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); input.blur(); }
+      if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+    });
+    input.addEventListener('blur', () => finish(true));
+  }
+
+  async function saveRename(id, newName) {
+    const { error } = await supabase
+      .from('share_file')
+      .update({
+        file_nickname: newName,
+        update_time: new Date().toISOString(),
+      })
+      .eq('id', id);
+
+    if (error) {
+      toast('重命名失败：' + error.message);
+      return false;
+    }
+    toast('已重命名');
+    return true;
   }
 
   // ============================================================
   // 启动
   // ============================================================
   (function main() {
-    restoreSession();   // 从 localStorage 恢复登录状态
+    restoreSession();
     loadFiles();
   })();
 </script>
