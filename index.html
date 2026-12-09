@@ -27,7 +27,6 @@
   .btn:hover { opacity: .85; }
   .btn-primary { background: #2563eb; color: #fff; }
   .btn-secondary { background: #e5e7eb; color: #374151; }
-  .btn-danger { background: #ef4444; color: #fff; }
   .btn-sm { padding: 4px 10px; font-size: 12px; }
 
   .upload-card {
@@ -197,19 +196,12 @@
   const SUPABASE_URL = 'https://kdhlsnutrvlcxpnptjfp.supabase.co/';
   const SUPABASE_ANON_KEY = 'sb_publishable_ymwqM7EwdVuXKwNRdF8MRA_Ncxaffe_';
   const BUCKET = 'share-files';
+  const SESSION_KEY = 'share_session_user';
 
-  // 按你的要求：不使用 const 声明
-  supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-    auth: {
-      storage: window.localStorage,
-      persistSession: true,
-      autoRefreshToken: true,
-      detectSessionInUrl: true,
-    },
-  });
+  supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   // ============================================================
-  // DOM 引用
+  // DOM
   // ============================================================
   const $ = (s) => document.querySelector(s);
   const userArea = $('#userArea');
@@ -229,7 +221,7 @@
   let selectedFiles = [];
 
   // ============================================================
-  // 工具函数
+  // 工具
   // ============================================================
   function toast(msg, duration = 2500) {
     toastEl.textContent = msg;
@@ -249,45 +241,51 @@
     return name.replace(/[^\w.\-\u4e00-\u9fa5]/g, '_');
   }
 
-  function usernameToEmail(username) {
-    return username.trim().toLowerCase() + '@share.local';
+  // 密码哈希：SHA-256(盐 + 明文)，盐固定放在密码字段前缀中
+  async function hashPassword(password) {
+    const salt = 'share_file_salt_v1';
+    const data = new TextEncoder().encode(salt + password);
+    const buf = await crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(buf))
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join('');
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
   }
 
   // ============================================================
-  // 认证
+  // 自定义会话：localStorage 持久化
   // ============================================================
-  async function initAuth() {
-    const { data: { session } } = await supabase.auth.getSession();
-    if (session?.user) {
-      await setUserFromSession(session.user);
+  function saveSession(user) {
+    localStorage.setItem(SESSION_KEY, JSON.stringify(user));
+  }
+
+  function loadSession() {
+    try {
+      const raw = localStorage.getItem(SESSION_KEY);
+      if (!raw) return null;
+      return JSON.parse(raw);
+    } catch {
+      return null;
+    }
+  }
+
+  function clearSession() {
+    localStorage.removeItem(SESSION_KEY);
+  }
+
+  function restoreSession() {
+    const user = loadSession();
+    if (user?.id && user?.username) {
+      currentUser = user;
+      showLoggedIn();
     } else {
       showGuest();
     }
-
-    supabase.auth.onAuthStateChange(async (event, session) => {
-      if (event === 'SIGNED_OUT') {
-        currentUser = null;
-        showGuest();
-      } else if (session?.user && !currentUser) {
-        await setUserFromSession(session.user);
-      }
-    });
-  }
-
-  async function setUserFromSession(authUser) {
-    const { data } = await supabase
-      .from('share_user')
-      .select('username')
-      .eq('id', authUser.id)
-      .single();
-
-    let username = data?.username;
-    if (!username) {
-      username = authUser.email?.split('@')[0] || '用户';
-    }
-
-    currentUser = { id: authUser.id, email: authUser.email, username };
-    showLoggedIn();
   }
 
   function showGuest() {
@@ -299,19 +297,17 @@
   function showLoggedIn() {
     userArea.innerHTML = `
       <span style="margin-right:12px;font-size:14px;color:#475569;">
-        👤 ${currentUser.username}
+        👤 ${escapeHtml(currentUser.username)}
       </span>
       <button class="btn btn-secondary btn-sm" id="logoutBtn">退出</button>
     `;
-    $('#logoutBtn').onclick = logout;
+    $('#logoutBtn').onclick = () => {
+      currentUser = null;
+      clearSession();
+      showGuest();
+      toast('已退出登录');
+    };
     uploadArea.style.display = 'block';
-  }
-
-  async function logout() {
-    await supabase.auth.signOut();
-    currentUser = null;
-    showGuest();
-    toast('已退出登录');
   }
 
   // ============================================================
@@ -361,6 +357,7 @@
     if (e.target === authModal) closeModal();
   });
 
+  // ---------- 注册 ----------
   $('#registerBtn').onclick = async () => {
     const username = $('#regUsername').value.trim();
     const password = $('#regPassword').value;
@@ -370,43 +367,43 @@
     if (password.length < 6) { toast('密码至少 6 位'); return; }
     if (password !== confirm) { toast('两次密码不一致'); return; }
 
-    const email = usernameToEmail(username);
+    // 先查重
+    const { data: exists, error: checkErr } = await supabase
+      .from('share_user')
+      .select('id')
+      .eq('username', username)
+      .maybeSingle();
 
-    const { data: authData, error: authError } = await supabase.auth.signUp({
-      email,
-      password,
-    });
-
-    if (authError) {
-      toast('注册失败：' + authError.message);
+    if (checkErr) {
+      toast('注册失败：' + checkErr.message);
+      return;
+    }
+    if (exists) {
+      toast('用户名已存在');
       return;
     }
 
-    if (!authData.user) {
-      toast('注册异常，请稍后重试');
+    const passwordHash = await hashPassword(password);
+
+    const { data: created, error: insertErr } = await supabase
+      .from('share_user')
+      .insert({ username, password: passwordHash })
+      .select('id, username, create_time')
+      .single();
+
+    if (insertErr) {
+      toast('注册失败：' + insertErr.message);
       return;
     }
 
-    const { error: profileError } = await supabase.from('share_user').insert({
-      id: authData.user.id,
-      username: username,
-    });
-
-    if (profileError) {
-      toast('注册失败：' + profileError.message);
-      return;
-    }
-
-    if (authData.session) {
-      await setUserFromSession(authData.user);
-      toast('注册成功，已自动登录');
-      closeModal();
-    } else {
-      toast('注册成功，请检查邮箱确认（或关闭邮箱确认后直接登录）');
-      switchModal('login');
-    }
+    currentUser = { id: created.id, username: created.username };
+    saveSession(currentUser);
+    showLoggedIn();
+    closeModal();
+    toast('注册成功，已自动登录');
   };
 
+  // ---------- 登录 ----------
   $('#loginBtn').onclick = async () => {
     const username = $('#loginUsername').value.trim();
     const password = $('#loginPassword').value;
@@ -414,13 +411,24 @@
 
     if (!username || !password) { toast('请输入用户名和密码'); return; }
 
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email: usernameToEmail(username),
-      password,
-    });
+    const passwordHash = await hashPassword(password);
+
+    const { data, error } = await supabase
+      .from('share_user')
+      .select('id, username, password')
+      .eq('username', username)
+      .maybeSingle();
 
     if (error) {
       toast('登录失败：' + error.message);
+      return;
+    }
+    if (!data) {
+      toast('用户名不存在');
+      return;
+    }
+    if (data.password !== passwordHash) {
+      toast('密码错误');
       return;
     }
 
@@ -430,13 +438,15 @@
       localStorage.removeItem('remembered_username');
     }
 
-    await setUserFromSession(data.user);
-    toast('登录成功');
+    currentUser = { id: data.id, username: data.username };
+    saveSession(currentUser);
+    showLoggedIn();
     closeModal();
+    toast('登录成功');
   };
 
   // ============================================================
-  // 文件上传
+  // 上传
   // ============================================================
   document.addEventListener('click', (e) => {
     if (e.target.id === 'showLoginBtn') openModal('login');
@@ -488,10 +498,7 @@
 
         const { error: uploadError } = await supabase.storage
           .from(BUCKET)
-          .upload(storagePath, file, {
-            cacheControl: '3600',
-            upsert: false,
-          });
+          .upload(storagePath, file, { cacheControl: '3600', upsert: false });
 
         if (uploadError) throw uploadError;
 
@@ -521,7 +528,7 @@
   };
 
   // ============================================================
-  // 加载文件列表
+  // 文件列表
   // ============================================================
   async function loadFiles() {
     const { data, error } = await supabase
@@ -565,18 +572,12 @@
     }).join('');
   }
 
-  function escapeHtml(str) {
-    const div = document.createElement('div');
-    div.textContent = str;
-    return div.innerHTML;
-  }
-
   // ============================================================
   // 启动
   // ============================================================
-  (async function main() {
-    await initAuth();
-    await loadFiles();
+  (function main() {
+    restoreSession();   // 从 localStorage 恢复登录状态
+    loadFiles();
   })();
 </script>
 
