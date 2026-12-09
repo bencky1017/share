@@ -11,7 +11,7 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background: #f4f6f8; color: #1a1a1a; padding: 20px;
   }
-  .container { max-width: 900px; margin: 0 auto; }
+  .container { max-width: 960px; margin: 0 auto; }
 
   header {
     display: flex; justify-content: space-between; align-items: center;
@@ -29,13 +29,57 @@
   .btn:disabled { opacity: .55; cursor: not-allowed; }
   .btn-primary { background: #2563eb; color: #fff; }
   .btn-secondary { background: #e5e7eb; color: #374151; }
+  .btn-danger { background: #ef4444; color: #fff; }
   .btn-sm { padding: 4px 10px; font-size: 12px; }
+
+  /* ===== 用户区 ===== */
+  .user-area { display: flex; align-items: center; gap: 10px; }
+
+  .user-profile {
+    display: flex; align-items: center; gap: 8px;
+    cursor: pointer; padding: 4px 14px 4px 4px;
+    border-radius: 24px;
+    border: 1.5px solid #e2e8f0;
+    background: #fff;
+    transition: border-color .2s, background .2s, box-shadow .2s, transform .15s;
+    user-select: none;
+  }
+  .user-profile:hover {
+    border-color: #bfdbfe;
+    background: #f8fafc;
+    box-shadow: 0 4px 14px rgba(37,99,235,.14);
+    transform: translateY(-1px);
+  }
+  .user-profile:active { transform: scale(.98); }
+
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: linear-gradient(135deg, #2563eb, #3b82f6);
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    font-weight: 600; font-size: 14px; flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(37,99,235,.25);
+    transition: transform .2s;
+  }
+  .user-profile:hover .avatar { transform: scale(1.05); }
+
+  .user-name {
+    font-size: 14px; color: #475569; font-weight: 500;
+    max-width: 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
 
   .upload-card {
     background: #fff; border-radius: 12px; padding: 20px;
     box-shadow: 0 2px 8px rgba(0,0,0,.06); margin-bottom: 20px;
   }
-  .upload-card h2 { font-size: 16px; margin-bottom: 14px; }
+  .upload-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 14px; flex-wrap: wrap; gap: 8px;
+  }
+  .upload-header h2 { font-size: 16px; }
+  .upload-target {
+    font-size: 12px; color: #64748b; background: #f1f5f9;
+    padding: 4px 10px; border-radius: 6px;
+  }
 
   .drop-zone {
     border: 2px dashed #cbd5e1; border-radius: 10px; padding: 30px 20px;
@@ -50,72 +94,185 @@
   .drop-zone p { font-size: 14px; }
   .drop-zone .hint { font-size: 12px; margin-top: 4px; color: #94a3b8; }
 
-  /* ===== 待上传列表 ===== */
-  .pending-wrap { margin-bottom: 14px; }
+  .pending-wrap { margin-top: 4px; }
   .pending-header {
     display: flex; justify-content: space-between; align-items: center;
     font-size: 13px; color: #64748b; margin-bottom: 8px;
   }
-  .pending-list { display: flex; flex-direction: column; gap: 6px; }
+  .pending-list { display: flex; flex-direction: column; gap: 8px; }
 
   @keyframes fadeSlideIn {
     from { opacity: 0; transform: translateY(-8px); }
     to   { opacity: 1; transform: translateY(0); }
   }
   @keyframes fadeSlideOut {
-    0%   { opacity: 1; transform: translateX(0);    max-height: 60px; }
+    0%   { opacity: 1; transform: translateX(0);    max-height: 100px; }
     100% { opacity: 0; transform: translateX(30px); max-height: 0;
            padding-top: 0; padding-bottom: 0; border-width: 0; margin: 0; }
   }
 
   .pending-item {
     display: flex; align-items: center; gap: 10px;
-    padding: 8px 12px; background: #f8fafc;
-    border: 1px solid #e2e8f0; border-radius: 8px;
+    padding: 10px 12px; background: #f8fafc;
+    border: 1px solid #e2e8f0; border-radius: 10px;
     overflow: hidden;
+    transition: border-color .2s, background .2s, box-shadow .2s;
     animation: fadeSlideIn .28s ease;
   }
-  .pending-item.removing {
-    animation: fadeSlideOut .22s ease forwards;
+  .pending-item:hover {
+    border-color: #cbd5e1; background: #fff;
+    box-shadow: 0 2px 8px rgba(0,0,0,.05);
   }
-  .pending-item .file-icon { font-size: 16px; }
-  .pending-item .file-name {
-    flex: 1; font-size: 13px;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  .pending-item.removing { animation: fadeSlideOut .22s ease forwards; }
+  .pending-item .file-icon { font-size: 20px; flex-shrink: 0; }
+  .pending-info { flex: 1; min-width: 0; }
+  .pending-name {
+    font-size: 13px; word-break: break-word; overflow-wrap: anywhere;
   }
-  .pending-item .file-size { font-size: 12px; color: #94a3b8; }
-  .pending-item .remove-btn { flex-shrink: 0; }
-
-  .nickname-row { display: flex; gap: 10px; }
-  .nickname-row input {
-    flex: 1; padding: 10px 12px; border: 1px solid #d1d5db;
-    border-radius: 8px; font-size: 14px; outline: none;
+  .pending-size { font-size: 12px; color: #94a3b8; margin-top: 1px; }
+  .pending-nickname {
+    width: 190px; flex-shrink: 0;
+    padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 6px;
+    font-size: 13px; outline: none;
     transition: border-color .2s, box-shadow .2s;
   }
-  .nickname-row input:focus {
+  .pending-nickname:focus {
     border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,.12);
   }
+  .pending-item .remove-btn { flex-shrink: 0; }
 
-  /* ===== 文件列表 ===== */
+  .upload-bar { display: flex; justify-content: flex-end; margin-top: 12px; }
+
   .file-card {
     background: #fff; border-radius: 12px; padding: 20px;
     box-shadow: 0 2px 8px rgba(0,0,0,.06);
   }
-  .file-card h2 { font-size: 16px; margin-bottom: 14px; }
-  .file-item {
+  .file-header {
     display: flex; justify-content: space-between; align-items: center;
-    padding: 12px 0; border-bottom: 1px solid #f1f5f9; gap: 10px;
+    margin-bottom: 14px; gap: 10px; flex-wrap: wrap;
+  }
+  .header-actions {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .drag-tip {
+    font-size: 12px; color: #64748b;
+    background: #f1f5f9; padding: 4px 10px; border-radius: 6px;
+  }
+
+  .breadcrumb {
+    display: flex; align-items: center; gap: 4px;
+    font-size: 14px; flex-wrap: wrap;
+  }
+  .crumb {
+    padding: 4px 8px; border-radius: 6px; cursor: pointer;
+    color: #2563eb; transition: background .2s, box-shadow .2s, transform .2s;
+    word-break: break-all;
+  }
+  .crumb:hover { background: #eff6ff; }
+  .crumb.current { color: #1e293b; font-weight: 500; cursor: default; }
+  .crumb.current:hover { background: transparent; }
+  .crumb.drop-target {
+    background: #dbeafe;
+    box-shadow: 0 0 0 3px rgba(37,99,235,.25);
+    transform: scale(1.05);
+    color: #1d4ed8;
+  }
+  .crumb-sep { color: #cbd5e1; }
+
+  .preview-toggle {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 13px; color: #475569; cursor: pointer; user-select: none;
+  }
+  .preview-toggle input { cursor: pointer; }
+
+  .item-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px; background: #fff;
+    border: 1px solid #e5e7eb; border-radius: 10px;
+    margin-bottom: 8px;
+    transition: border-color .2s, background .2s, box-shadow .2s, transform .2s, opacity .2s;
     animation: fadeSlideIn .3s ease;
   }
-  .file-item:last-child { border-bottom: none; }
-  .file-info { min-width: 0; flex: 1; }
-  .file-nickname {
-    font-weight: 500; font-size: 14px;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  .item-row:last-child { margin-bottom: 0; }
+  .item-row:hover {
+    border-color: #bfdbfe; background: #f8fafc;
+    box-shadow: 0 4px 14px rgba(37,99,235,.10);
+    transform: translateY(-1px);
   }
-  .file-meta { font-size: 12px; color: #94a3b8; margin-top: 2px; }
 
-  .file-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .file-item[draggable="true"] { cursor: grab; }
+  .file-item[draggable="true"]:active { cursor: grabbing; }
+
+  .file-item.dragging {
+    opacity: .45;
+    transform: scale(.97);
+    border-color: #93c5fd;
+    background: #eff6ff;
+  }
+
+  .file-item.moving {
+    animation: moveOut .25s ease forwards;
+    pointer-events: none;
+  }
+  @keyframes moveOut {
+    from { opacity: 1; transform: translateX(0) scale(1); }
+    to   { opacity: 0; transform: translateX(40px) scale(.9); }
+  }
+
+  .file-item.removing {
+    animation: deleteOut .28s ease forwards;
+    pointer-events: none;
+  }
+  @keyframes deleteOut {
+    0%   { opacity: 1; transform: translateX(0) scale(1); }
+    60%  { opacity: .7; transform: translateX(-8px) scale(.98); }
+    100% { opacity: 0; transform: translateX(40px) scale(.9); }
+  }
+
+  .folder-item { cursor: pointer; }
+  .folder-item:hover {
+    border-color: #fcd34d;
+    box-shadow: 0 4px 14px rgba(245,158,11,.12);
+  }
+  .folder-item.drop-target {
+    border-color: #2563eb;
+    background: #eff6ff;
+    box-shadow: 0 0 0 4px rgba(37,99,235,.15), 0 8px 20px rgba(37,99,235,.15);
+    transform: translateY(-2px) scale(1.01);
+  }
+  .folder-item.drop-target .folder-icon-closed { display: none; }
+  .folder-item.drop-target .folder-icon-open { display: inline; }
+
+  .item-thumb {
+    width: 44px; height: 44px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 8px; background: #f1f5f9; overflow: hidden;
+    font-size: 22px;
+    transition: background .2s, transform .2s;
+  }
+  .folder-item .item-thumb { background: #fef3c7; }
+  .folder-item.drop-target .item-thumb {
+    background: #dbeafe;
+    transform: scale(1.08);
+  }
+  .thumb-link { display: block; width: 100%; height: 100%; }
+  .file-thumb { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .folder-icon-open { display: none; }
+  .folder-item:hover .folder-icon-closed { display: none; }
+  .folder-item:hover .folder-icon-open { display: inline; }
+
+  .item-info { min-width: 0; flex: 1; }
+  .item-name {
+    font-weight: 500; font-size: 14px; line-height: 1.35;
+    word-break: break-word; overflow-wrap: anywhere;
+  }
+  .item-meta {
+    font-size: 12px; color: #94a3b8; margin-top: 2px; line-height: 1.35;
+    word-break: break-word; overflow-wrap: anywhere;
+  }
+
+  .item-actions { display: flex; gap: 6px; flex-shrink: 0; }
 
   .rename-input {
     width: 100%; padding: 6px 8px; font-size: 14px; font-weight: 500;
@@ -123,7 +280,6 @@
     box-shadow: 0 0 0 3px rgba(37,99,235,.12);
   }
 
-  /* ===== 模态框 ===== */
   .modal-overlay {
     position: fixed; inset: 0; background: rgba(0,0,0,.4);
     display: none; justify-content: center; align-items: center;
@@ -154,21 +310,65 @@
   .modal input:focus {
     border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,.12);
   }
+  .modal input:disabled {
+    background: #f8fafc; color: #64748b; cursor: not-allowed;
+  }
 
   .checkbox-row {
     display: flex; align-items: center; gap: 6px;
     margin: 4px 0 16px; font-size: 13px; color: #475569;
     cursor: pointer; user-select: none;
+    padding: 2px 0;
   }
-  .checkbox-row input { cursor: pointer; }
+  .checkbox-row input { cursor: pointer; margin: 0; }
+  .checkbox-row span { cursor: pointer; }
 
   .modal-switch {
     text-align: center; font-size: 13px; color: #64748b; margin-top: 14px;
   }
   .modal-switch a { color: #2563eb; cursor: pointer; text-decoration: none; }
 
+  .modal-btns { display: flex; gap: 10px; }
+  .modal-btns .btn { flex: 1; }
+
+  .profile-avatar-big {
+    width: 72px; height: 72px; border-radius: 50%;
+    margin: 0 auto 20px;
+    background: linear-gradient(135deg, #2563eb, #3b82f6);
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    font-weight: 600; font-size: 28px;
+    box-shadow: 0 4px 14px rgba(37,99,235,.28);
+  }
+  .profile-hint {
+    font-size: 12px; color: #94a3b8; margin-top: 4px;
+    line-height: 1.5;
+  }
+
+  .confirm-modal .confirm-icon {
+    width: 56px; height: 56px; margin: 0 auto 14px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%; background: #fee2e2;
+    font-size: 28px;
+    animation: warnPulse .5s ease;
+  }
+  @keyframes warnPulse {
+    0%   { transform: scale(.6); opacity: 0; }
+    60%  { transform: scale(1.08); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .confirm-modal .confirm-title {
+    font-size: 17px; font-weight: 600; text-align: center;
+    margin-bottom: 10px; color: #1e293b;
+  }
+  .confirm-modal .confirm-desc {
+    font-size: 13px; color: #64748b; text-align: center;
+    line-height: 1.6; margin-bottom: 22px;
+    word-break: break-word; overflow-wrap: anywhere;
+  }
+  .confirm-modal .confirm-desc strong { color: #dc2626; }
+
   .toast {
-    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    position: fixed; bottom: 24px; left: 50%;
     background: #1e293b; color: #fff; padding: 10px 20px;
     border-radius: 8px; font-size: 14px; z-index: 200;
     opacity: 0; transition: opacity .3s, transform .3s; pointer-events: none;
@@ -178,8 +378,23 @@
 
   .empty { text-align: center; color: #94a3b8; font-size: 14px; padding: 30px 0; }
 
-  @media (max-width: 600px) {
-    .nickname-row { flex-direction: column; }
+  @media (max-width: 640px) {
+    .pending-item { flex-wrap: wrap; }
+    .pending-nickname { flex-basis: 100%; width: auto; order: 4; }
+    .pending-item .remove-btn { order: 3; }
+    .pending-info { flex: 1; }
+
+    .item-row { flex-wrap: wrap; }
+    .item-actions {
+      flex-basis: 100%;
+      justify-content: flex-end;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+    .item-actions .btn { flex: 1; min-width: 60px; }
+    .file-header { align-items: flex-start; }
+    .drag-tip { display: none; }
+    .user-name { display: none; }
   }
 </style>
 </head>
@@ -194,31 +409,41 @@
   </header>
 
   <div class="upload-card" id="uploadArea" style="display:none;">
-    <h2>上传文件</h2>
+    <div class="upload-header">
+      <h2>上传文件</h2>
+      <span class="upload-target" id="uploadTarget">📂 根目录</span>
+    </div>
     <div class="drop-zone" id="dropZone">
       <p>点击选择文件，或将文件拖拽到这里</p>
-      <p class="hint">支持多个文件同时上传</p>
+      <p class="hint">支持多个文件同时上传，每个文件可单独填写昵称</p>
       <input type="file" id="fileInput" multiple hidden>
     </div>
 
-    <!-- 待上传列表 -->
     <div class="pending-wrap" id="pendingWrap" style="display:none;">
       <div class="pending-header">
         <span id="pendingCount">已选 0 个文件</span>
         <button class="btn btn-secondary btn-sm" id="clearPendingBtn">全部移除</button>
       </div>
       <div class="pending-list" id="pendingList"></div>
-    </div>
-
-    <div class="nickname-row">
-      <input type="text" id="nicknameInput" placeholder="统一昵称（可选，留空则使用原文件名）">
-      <button class="btn btn-primary" id="uploadBtn">上传</button>
+      <div class="upload-bar">
+        <button class="btn btn-primary" id="uploadBtn">上传全部</button>
+      </div>
     </div>
   </div>
 
   <div class="file-card">
-    <h2>文件列表</h2>
-    <div id="fileList"><div class="empty">加载中…</div></div>
+    <div class="file-header">
+      <div class="breadcrumb" id="breadcrumb"></div>
+      <div class="header-actions">
+        <span class="drag-tip">💡 拖动自己的文件到文件夹可移动</span>
+        <button class="btn btn-primary btn-sm" id="newFolderBtn" style="display:none;">+ 新建文件夹</button>
+        <label class="preview-toggle">
+          <input type="checkbox" id="previewToggle">
+          <span>显示预览</span>
+        </label>
+      </div>
+    </div>
+    <div id="itemList"><div class="empty">加载中…</div></div>
   </div>
 </div>
 
@@ -235,8 +460,9 @@
         <label>密码</label>
         <input type="password" id="loginPassword" placeholder="输入密码">
       </div>
-      <label class="checkbox-row" id="rememberRow">
-        <input type="checkbox" id="rememberCheck"> 记住密码
+      <label class="checkbox-row" for="rememberCheck">
+        <input type="checkbox" id="rememberCheck">
+        <span>记住密码</span>
       </label>
       <button class="btn btn-primary" id="loginBtn" style="width:100%;">登录</button>
       <div class="modal-switch">
@@ -265,6 +491,55 @@
   </div>
 </div>
 
+<div class="modal-overlay" id="folderModal">
+  <div class="modal">
+    <h2>新建文件夹</h2>
+    <div class="form-group">
+      <label>文件夹名称</label>
+      <input type="text" id="folderNameInput" placeholder="输入文件夹名称">
+    </div>
+    <div class="modal-btns">
+      <button class="btn btn-secondary" id="cancelFolderBtn">取消</button>
+      <button class="btn btn-primary" id="confirmFolderBtn">创建</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal confirm-modal">
+    <div class="confirm-icon" id="confirmIcon">🗑️</div>
+    <div class="confirm-title" id="confirmTitle">确认删除</div>
+    <div class="confirm-desc" id="confirmDesc"></div>
+    <div class="modal-btns">
+      <button class="btn btn-secondary" id="confirmCancelBtn">取消</button>
+      <button class="btn btn-danger" id="confirmOkBtn">删除</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="profileModal">
+  <div class="modal">
+    <h2>个人信息</h2>
+    <div class="profile-avatar-big" id="profileAvatarBig">X</div>
+
+    <div class="form-group">
+      <label>用户名</label>
+      <input type="text" id="profileUsername" disabled>
+    </div>
+
+    <div class="form-group">
+      <label>昵称</label>
+      <input type="text" id="profileNickname" placeholder="设置一个昵称">
+      <div class="profile-hint">昵称用于页面显示；留空则显示用户名。</div>
+    </div>
+
+    <div class="modal-btns">
+      <button class="btn btn-secondary" id="profileCancelBtn">取消</button>
+      <button class="btn btn-primary" id="profileSaveBtn">保存</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -274,7 +549,11 @@
   const SUPABASE_URL = 'https://kdhlsnutrvlcxpnptjfp.supabase.co/';
   const SUPABASE_ANON_KEY = 'sb_publishable_ymwqM7EwdVuXKwNRdF8MRA_Ncxaffe_';
   const BUCKET = 'share-files';
-  const SESSION_KEY = 'share_session_user';
+
+  const LS_PREFIX = 'bk_share_';
+  const SESSION_KEY = LS_PREFIX + 'session_user';
+  const PREVIEW_KEY = LS_PREFIX + 'preview_enabled';
+  const REMEMBER_KEY = LS_PREFIX + 'remember';
 
   supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -284,23 +563,43 @@
   const $ = (s) => document.querySelector(s);
   const userArea = $('#userArea');
   const uploadArea = $('#uploadArea');
+  const uploadTarget = $('#uploadTarget');
   const dropZone = $('#dropZone');
   const fileInput = $('#fileInput');
   const pendingWrap = $('#pendingWrap');
   const pendingList = $('#pendingList');
   const pendingCount = $('#pendingCount');
   const clearPendingBtn = $('#clearPendingBtn');
-  const nicknameInput = $('#nicknameInput');
   const uploadBtn = $('#uploadBtn');
-  const fileListEl = $('#fileList');
+  const breadcrumb = $('#breadcrumb');
+  const newFolderBtn = $('#newFolderBtn');
+  const itemList = $('#itemList');
+  const previewToggle = $('#previewToggle');
   const authModal = $('#authModal');
   const modalTitle = $('#modalTitle');
   const loginForm = $('#loginForm');
   const registerForm = $('#registerForm');
+  const folderModal = $('#folderModal');
+  const folderNameInput = $('#folderNameInput');
+  const confirmModal = $('#confirmModal');
+  const confirmIcon = $('#confirmIcon');
+  const confirmTitle = $('#confirmTitle');
+  const confirmDesc = $('#confirmDesc');
+  const profileModal = $('#profileModal');
+  const profileAvatarBig = $('#profileAvatarBig');
+  const profileUsername = $('#profileUsername');
+  const profileNickname = $('#profileNickname');
   const toastEl = $('#toast');
 
   let currentUser = null;
+  let currentFolderId = null;
+  let folderPath = [];
   let selectedFiles = [];
+  let previewEnabled = localStorage.getItem(PREVIEW_KEY) === '1';
+  let currentFolders = [];
+  let currentFiles = [];
+  let draggingFileId = null;
+  let confirmResolve = null;
 
   // ============================================================
   // 工具
@@ -326,10 +625,6 @@
     return (bytes / 1024 / 1024 / 1024).toFixed(2) + ' GB';
   }
 
-  function sanitizeFileName(name) {
-    return name.replace(/[^\w.\-\u4e00-\u9fa5]/g, '_');
-  }
-
   function escapeHtml(str) {
     return String(str).replace(/[&<>"']/g, (c) => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -345,26 +640,182 @@
       .join('');
   }
 
+  function uid() {
+    if (crypto.randomUUID) return crypto.randomUUID();
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+
+  function getDisplayName(user) {
+    if (!user) return '';
+    return (user.nickname && user.nickname.trim()) || user.username || '';
+  }
+
+  function getAvatarChar(user) {
+    const name = getDisplayName(user);
+    if (!name) return '?';
+    return Array.from(name.trim())[0].toUpperCase();
+  }
+
+  // ============================================================
+  // 通用确认框
+  // ============================================================
+  function showConfirm({ icon = '🗑️', title = '确认删除', desc = '', okText = '删除', okClass = 'btn-danger' } = {}) {
+    confirmIcon.textContent = icon;
+    confirmTitle.textContent = title;
+    confirmDesc.innerHTML = desc;
+
+    const okBtn = $('#confirmOkBtn');
+    okBtn.textContent = okText;
+    okBtn.className = 'btn ' + okClass;
+
+    confirmModal.classList.add('active');
+
+    return new Promise((resolve) => {
+      confirmResolve = (val) => {
+        confirmResolve = null;
+        confirmModal.classList.remove('active');
+        resolve(val);
+      };
+    });
+  }
+  function closeConfirm(val) {
+    if (confirmResolve) confirmResolve(val);
+  }
+  $('#confirmCancelBtn').onclick = () => closeConfirm(false);
+  $('#confirmOkBtn').onclick = () => closeConfirm(true);
+  confirmModal.addEventListener('click', (e) => {
+    if (e.target === confirmModal) closeConfirm(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (!confirmModal.classList.contains('active')) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeConfirm(false); }
+    if (e.key === 'Enter') { e.preventDefault(); closeConfirm(true); }
+  });
+
+  // ============================================================
+  // 记住密码
+  // ============================================================
+  const OBFUSCATE_KEY = 'bk_share_2024_key';
+
+  function obfuscate(str) {
+    const bytes = new TextEncoder().encode(str);
+    const keyBytes = new TextEncoder().encode(OBFUSCATE_KEY);
+    const out = new Uint8Array(bytes.length);
+    for (let i = 0; i < bytes.length; i++) {
+      out[i] = bytes[i] ^ keyBytes[i % keyBytes.length];
+    }
+    let binary = '';
+    for (let i = 0; i < out.length; i++) binary += String.fromCharCode(out[i]);
+    return btoa(binary);
+  }
+
+  function deobfuscate(encoded) {
+    try {
+      const binary = atob(encoded);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      const keyBytes = new TextEncoder().encode(OBFUSCATE_KEY);
+      const out = new Uint8Array(bytes.length);
+      for (let i = 0; i < bytes.length; i++) {
+        out[i] = bytes[i] ^ keyBytes[i % keyBytes.length];
+      }
+      return new TextDecoder().decode(out);
+    } catch {
+      return '';
+    }
+  }
+
+  function saveRemember(username, password) {
+    localStorage.setItem(REMEMBER_KEY, JSON.stringify({
+      username,
+      password: obfuscate(password),
+    }));
+  }
+  function loadRemember() {
+    try {
+      const raw = localStorage.getItem(REMEMBER_KEY);
+      if (!raw) return null;
+      const data = JSON.parse(raw);
+      return {
+        username: data.username || '',
+        password: deobfuscate(data.password || ''),
+      };
+    } catch {
+      return null;
+    }
+  }
+  function clearRemember() {
+    localStorage.removeItem(REMEMBER_KEY);
+  }
+
+  function migrateOldKeys() {
+    const migrations = [
+      ['share_session_user', SESSION_KEY],
+      ['share_preview_enabled', PREVIEW_KEY],
+    ];
+    for (const [oldKey, newKey] of migrations) {
+      const val = localStorage.getItem(oldKey);
+      if (val !== null) {
+        if (!localStorage.getItem(newKey)) localStorage.setItem(newKey, val);
+        localStorage.removeItem(oldKey);
+      }
+    }
+    localStorage.removeItem('remembered_username');
+  }
+
+  // ============================================================
+  // 文件类型图标
+  // ============================================================
+  const EXT_MAP = {
+    image:   ['jpg','jpeg','png','gif','webp','svg','bmp','ico','heic','avif','tif','tiff'],
+    video:   ['mp4','webm','mov','avi','mkv','flv','wmv','m4v','mpeg','mpg','3gp'],
+    audio:   ['mp3','wav','flac','ogg','m4a','aac','wma','opus','mid'],
+    pdf:     ['pdf'],
+    word:    ['doc','docx','rtf','odt'],
+    excel:   ['xls','xlsx','csv','ods'],
+    ppt:     ['ppt','pptx','odp'],
+    text:    ['txt','md','log','ini','cfg','conf'],
+    code:    ['js','ts','jsx','tsx','py','java','c','h','cpp','hpp','cs','go','rs','rb','php','html','htm','css','scss','less','json','xml','yml','yaml','sh','bat','sql','vue','swift','kt','dart','lua','pl','r'],
+    archive: ['zip','rar','7z','tar','gz','bz2','xz','iso','tgz','cab'],
+    exe:     ['exe','msi','dmg','apk','ipa','deb','rpm','appimage','pkg'],
+    font:    ['ttf','otf','woff','woff2','eot'],
+  };
+  const ICON_MAP = {
+    image: '🖼️', video: '🎬', audio: '🎵', pdf: '📕', word: '📄',
+    excel: '📊', ppt: '📽️', text: '📝', code: '💻', archive: '🗜️',
+    exe: '💿', font: '🔤', other: '📦',
+  };
+  function getFileType(fileName) {
+    const ext = fileName.includes('.') ? fileName.split('.').pop().toLowerCase() : '';
+    for (const [type, list] of Object.entries(EXT_MAP)) {
+      if (list.includes(ext)) return type;
+    }
+    return 'other';
+  }
+  function getFileIcon(fileName) {
+    return ICON_MAP[getFileType(fileName)] || ICON_MAP.other;
+  }
+
   // ============================================================
   // 会话
   // ============================================================
-  function saveSession(user) {
-    localStorage.setItem(SESSION_KEY, JSON.stringify(user));
-  }
+  function saveSession(user) { localStorage.setItem(SESSION_KEY, JSON.stringify(user)); }
   function loadSession() {
     try {
       const raw = localStorage.getItem(SESSION_KEY);
       return raw ? JSON.parse(raw) : null;
     } catch { return null; }
   }
-  function clearSession() {
-    localStorage.removeItem(SESSION_KEY);
-  }
+  function clearSession() { localStorage.removeItem(SESSION_KEY); }
 
   function restoreSession() {
     const user = loadSession();
     if (user?.id && user?.username) {
-      currentUser = user;
+      currentUser = {
+        id: user.id,
+        username: user.username,
+        nickname: user.nickname || '',
+      };
       showLoggedIn();
     } else {
       showGuest();
@@ -375,25 +826,93 @@
     userArea.innerHTML = `<button class="btn btn-primary" id="showLoginBtn">登录 / 注册</button>`;
     $('#showLoginBtn').onclick = () => openModal('login');
     uploadArea.style.display = 'none';
+    newFolderBtn.style.display = 'none';
     selectedFiles = [];
     renderPending();
   }
 
   function showLoggedIn() {
+    const displayName = getDisplayName(currentUser);
+    const avatarChar = getAvatarChar(currentUser);
     userArea.innerHTML = `
-      <span style="margin-right:12px;font-size:14px;color:#475569;">
-        👤 ${escapeHtml(currentUser.username)}
-      </span>
-      <button class="btn btn-secondary btn-sm" id="logoutBtn">退出</button>
+      <div class="user-area">
+        <div class="user-profile" id="userProfile" title="查看个人信息">
+          <div class="avatar">${escapeHtml(avatarChar)}</div>
+          <span class="user-name">${escapeHtml(displayName)}</span>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="logoutBtn">退出</button>
+      </div>
     `;
+    $('#userProfile').onclick = openProfile;
     $('#logoutBtn').onclick = () => {
       currentUser = null;
       clearSession();
       showGuest();
+      loadCurrentView();
       toast('已退出登录');
     };
     uploadArea.style.display = 'block';
+    newFolderBtn.style.display = 'inline-block';
   }
+
+  // ============================================================
+  // 个人信息
+  // ============================================================
+  function openProfile() {
+    if (!currentUser) return;
+    profileUsername.value = currentUser.username;
+    profileNickname.value = currentUser.nickname || '';
+    profileAvatarBig.textContent = getAvatarChar(currentUser);
+    profileModal.classList.add('active');
+    setTimeout(() => profileNickname.focus(), 50);
+  }
+
+  function closeProfile() {
+    profileModal.classList.remove('active');
+  }
+
+  $('#profileCancelBtn').onclick = closeProfile;
+  profileModal.addEventListener('click', (e) => {
+    if (e.target === profileModal) closeProfile();
+  });
+  profileNickname.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); $('#profileSaveBtn').click(); }
+    if (e.key === 'Escape') { e.preventDefault(); closeProfile(); }
+  });
+
+  $('#profileSaveBtn').onclick = async () => {
+    if (!currentUser) return;
+    const newNickname = profileNickname.value.trim();
+
+    if (newNickname.length > 30) {
+      toast('昵称不能超过 30 个字符');
+      return;
+    }
+
+    const btn = $('#profileSaveBtn');
+    btn.disabled = true;
+    btn.textContent = '保存中…';
+
+    const { error } = await supabase
+      .from('share_user')
+      .update({ nickname: newNickname || null })
+      .eq('id', currentUser.id);
+
+    btn.disabled = false;
+    btn.textContent = '保存';
+
+    if (error) {
+      toast('保存失败：' + error.message);
+      console.error('保存昵称失败：', error);
+      return;
+    }
+
+    currentUser.nickname = newNickname || '';
+    saveSession(currentUser);
+    showLoggedIn();
+    closeProfile();
+    toast('昵称已更新');
+  };
 
   // ============================================================
   // 登录 / 注册
@@ -414,10 +933,14 @@
       modalTitle.textContent = '登录';
       loginForm.style.display = 'block';
       registerForm.style.display = 'none';
-      const saved = localStorage.getItem('remembered_username');
-      if (saved) {
-        $('#loginUsername').value = saved;
+
+      const remembered = loadRemember();
+      if (remembered && remembered.username) {
+        $('#loginUsername').value = remembered.username;
+        $('#loginPassword').value = remembered.password;
         $('#rememberCheck').checked = true;
+      } else {
+        $('#rememberCheck').checked = false;
       }
     } else {
       modalTitle.textContent = '注册';
@@ -426,16 +949,27 @@
     }
   }
 
-  $('#rememberRow').addEventListener('click', (e) => {
-    if (e.target.tagName !== 'INPUT') {
-      const cb = $('#rememberCheck');
-      cb.checked = !cb.checked;
-    }
-  });
   $('#switchToRegister').onclick = () => switchModal('register');
   $('#switchToLogin').onclick = () => switchModal('login');
   authModal.addEventListener('click', (e) => {
     if (e.target === authModal) closeModal();
+  });
+
+  $('#loginUsername').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); $('#loginPassword').focus(); }
+  });
+  $('#loginPassword').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); $('#loginBtn').click(); }
+  });
+
+  $('#regUsername').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); $('#regPassword').focus(); }
+  });
+  $('#regPassword').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); $('#regPasswordConfirm').focus(); }
+  });
+  $('#regPasswordConfirm').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); $('#registerBtn').click(); }
   });
 
   $('#registerBtn').onclick = async () => {
@@ -454,18 +988,24 @@
     if (exists) { toast('用户名已存在'); return; }
 
     const passwordHash = await hashPassword(password);
+
     const { data: created, error: insertErr } = await supabase
       .from('share_user')
       .insert({ username, password: passwordHash })
-      .select('id, username')
+      .select('id, username, nickname')
       .single();
 
     if (insertErr) { toast('注册失败：' + insertErr.message); return; }
 
-    currentUser = { id: created.id, username: created.username };
+    currentUser = {
+      id: created.id,
+      username: created.username,
+      nickname: created.nickname || '',
+    };
     saveSession(currentUser);
     showLoggedIn();
     closeModal();
+    loadCurrentView();
     toast('注册成功，已自动登录');
   };
 
@@ -479,7 +1019,7 @@
     const passwordHash = await hashPassword(password);
     const { data, error } = await supabase
       .from('share_user')
-      .select('id, username, password')
+      .select('id, username, password, nickname')
       .eq('username', username)
       .maybeSingle();
 
@@ -487,18 +1027,63 @@
     if (!data) { toast('用户名不存在'); return; }
     if (data.password !== passwordHash) { toast('密码错误'); return; }
 
-    if (remember) localStorage.setItem('remembered_username', username);
-    else localStorage.removeItem('remembered_username');
+    if (remember) saveRemember(username, password);
+    else clearRemember();
 
-    currentUser = { id: data.id, username: data.username };
+    currentUser = {
+      id: data.id,
+      username: data.username,
+      nickname: data.nickname || '',
+    };
     saveSession(currentUser);
     showLoggedIn();
     closeModal();
+    loadCurrentView();
     toast('登录成功');
   };
 
   // ============================================================
-  // 待上传列表渲染 + 动效
+  // 新建文件夹
+  // ============================================================
+  newFolderBtn.onclick = () => {
+    if (!currentUser) { toast('请先登录'); return; }
+    folderNameInput.value = '';
+    folderModal.classList.add('active');
+    setTimeout(() => folderNameInput.focus(), 50);
+  };
+  $('#cancelFolderBtn').onclick = () => folderModal.classList.remove('active');
+  folderModal.addEventListener('click', (e) => {
+    if (e.target === folderModal) folderModal.classList.remove('active');
+  });
+  folderNameInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); $('#confirmFolderBtn').click(); }
+    if (e.key === 'Escape') { e.preventDefault(); folderModal.classList.remove('active'); }
+  });
+
+  $('#confirmFolderBtn').onclick = async () => {
+    const name = folderNameInput.value.trim();
+    if (!name) { toast('请输入文件夹名称'); return; }
+    if (!currentUser) { toast('请先登录'); return; }
+
+    const btn = $('#confirmFolderBtn');
+    btn.disabled = true;
+
+    const { error } = await supabase.from('share_folder').insert({
+      folder_name: name,
+      parent_id: currentFolderId,
+      creator_id: currentUser.id,
+    });
+
+    btn.disabled = false;
+    if (error) { toast('创建失败：' + error.message); return; }
+
+    folderModal.classList.remove('active');
+    toast('文件夹已创建');
+    await loadCurrentView();
+  };
+
+  // ============================================================
+  // 待上传列表
   // ============================================================
   function renderPending() {
     if (!selectedFiles.length) {
@@ -508,34 +1093,43 @@
     }
     pendingWrap.style.display = 'block';
     pendingCount.textContent = `已选 ${selectedFiles.length} 个文件`;
-    pendingList.innerHTML = selectedFiles.map((f, i) => `
-      <div class="pending-item" data-index="${i}">
-        <span class="file-icon">📄</span>
-        <span class="file-name" title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</span>
-        <span class="file-size">${formatSize(f.size)}</span>
-        <button class="btn btn-secondary btn-sm remove-btn" data-index="${i}">移除</button>
+    pendingList.innerHTML = selectedFiles.map((s) => `
+      <div class="pending-item" data-id="${s.id}">
+        <span class="file-icon">${getFileIcon(s.file.name)}</span>
+        <div class="pending-info">
+          <div class="pending-name" title="${escapeHtml(s.file.name)}">${escapeHtml(s.file.name)}</div>
+          <div class="pending-size">${formatSize(s.file.size)}</div>
+        </div>
+        <input type="text" class="pending-nickname" data-id="${s.id}"
+               placeholder="昵称（默认原名）" value="${escapeHtml(s.nickname)}">
+        <button class="btn btn-secondary btn-sm remove-btn" data-id="${s.id}">移除</button>
       </div>
     `).join('');
   }
 
-  // 移除单个（带动画）
+  pendingList.addEventListener('input', (e) => {
+    if (!e.target.classList.contains('pending-nickname')) return;
+    const id = e.target.dataset.id;
+    const item = selectedFiles.find((s) => String(s.id) === String(id));
+    if (item) item.nickname = e.target.value;
+  });
+
   pendingList.addEventListener('click', (e) => {
     const btn = e.target.closest('.remove-btn');
     if (!btn) return;
-    const idx = Number(btn.dataset.index);
-    const item = btn.closest('.pending-item');
-    if (!item || item.dataset.removing) return;
-    item.dataset.removing = '1';
-    item.classList.add('removing');
+    const id = btn.dataset.id;
+    const el = btn.closest('.pending-item');
+    if (!el || el.dataset.removing) return;
+    el.dataset.removing = '1';
+    el.classList.add('removing');
     setTimeout(() => {
-      selectedFiles.splice(idx, 1);
+      selectedFiles = selectedFiles.filter((s) => String(s.id) !== String(id));
       renderPending();
     }, 210);
   });
 
   clearPendingBtn.addEventListener('click', () => {
     if (!selectedFiles.length) return;
-    // 整列表依次淡出
     const items = Array.from(pendingList.querySelectorAll('.pending-item'));
     items.forEach((item, i) => {
       setTimeout(() => item.classList.add('removing'), i * 40);
@@ -547,39 +1141,41 @@
   });
 
   // ============================================================
-  // 选择 / 拖拽
+  // 选择 / 拖拽上传
   // ============================================================
   dropZone.addEventListener('click', () => fileInput.click());
-
   dropZone.addEventListener('dragover', (e) => {
     e.preventDefault();
     dropZone.classList.add('drag-over');
   });
-  dropZone.addEventListener('dragleave', () => {
-    dropZone.classList.remove('drag-over');
-  });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
   dropZone.addEventListener('drop', (e) => {
     e.preventDefault();
     dropZone.classList.remove('drag-over');
     const files = Array.from(e.dataTransfer.files);
     if (files.length) addFiles(files);
   });
-
   fileInput.addEventListener('change', () => {
     addFiles(Array.from(fileInput.files));
-    fileInput.value = ''; // 允许重复选择同一文件
+    fileInput.value = '';
   });
 
   function addFiles(files) {
-    // 避免同名同大小重复添加
+    let added = 0;
     for (const f of files) {
       const dup = selectedFiles.some(
-        (s) => s.name === f.name && s.size === f.size && s.lastModified === f.lastModified
+        (s) => s.file.name === f.name &&
+               s.file.size === f.size &&
+               s.file.lastModified === f.lastModified
       );
-      if (!dup) selectedFiles.push(f);
+      if (!dup) {
+        selectedFiles.push({ id: uid(), file: f, nickname: '' });
+        added++;
+      }
     }
     renderPending();
-    toast(`已选择 ${selectedFiles.length} 个文件`);
+    if (added) toast(`已选择 ${selectedFiles.length} 个文件`);
+    else toast('文件已在待上传列表中');
   }
 
   // ============================================================
@@ -589,69 +1185,189 @@
     if (!currentUser) { toast('请先登录'); return; }
     if (!selectedFiles.length) { toast('请先选择文件'); return; }
 
+    const targetFolderId = currentFolderId;
+    const targetLabel = getCurrentPathLabel();
+
     uploadBtn.disabled = true;
     uploadBtn.textContent = '上传中…';
 
-    const nicknameRaw = nicknameInput.value.trim();
     const filesToUpload = [...selectedFiles];
     const remaining = [];
 
-    for (const file of filesToUpload) {
+    for (const item of filesToUpload) {
+      const file = item.file;
+      const nickname = (item.nickname || '').trim() || file.name;
+
       try {
         const originalName = file.name;
-        const ext = originalName.includes('.') ? '.' + originalName.split('.').pop() : '';
-        const safeName = sanitizeFileName(originalName.replace(/\.[^.]+$/, '')) + ext;
-        const storagePath = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}_${safeName}`;
+        const rawExt = originalName.includes('.')
+          ? originalName.split('.').pop().toLowerCase()
+          : '';
+        const safeExt = rawExt.replace(/[^a-z0-9]/g, '');
+        const extPart = safeExt ? `.${safeExt}` : '';
+        const storagePath = `${Date.now()}_${Math.random().toString(36).slice(2, 10)}${extPart}`;
 
         const { error: uploadError } = await supabase.storage
           .from(BUCKET)
           .upload(storagePath, file, { cacheControl: '3600', upsert: false });
         if (uploadError) throw uploadError;
 
-        const nickname = nicknameRaw || originalName;
         const { error: dbError } = await supabase.from('share_file').insert({
           file_name: originalName,
           file_nickname: nickname,
           storage_path: storagePath,
           uploader_id: currentUser.id,
+          folder_id: targetFolderId,
         });
         if (dbError) throw dbError;
 
-        toast(`“${nickname}”上传成功`);
+        toast(`“${nickname}”已上传到 ${targetLabel}`);
       } catch (err) {
-        remaining.push(file);
+        remaining.push(item);
         toast(`“${file.name}”上传失败：${err.message || err}`);
       }
     }
 
     selectedFiles = remaining;
     renderPending();
-    if (!remaining.length) nicknameInput.value = '';
     uploadBtn.disabled = false;
-    uploadBtn.textContent = '上传';
+    uploadBtn.textContent = '上传全部';
 
-    await loadFiles();
+    await loadCurrentView();
   };
 
   // ============================================================
-  // 文件列表 + 重命名（仅本人）
+  // 预览开关
   // ============================================================
-  async function loadFiles() {
-    const { data, error } = await supabase
-      .from('share_file')
-      .select('*')
-      .order('create_time', { ascending: false });
+  previewToggle.checked = previewEnabled;
+  previewToggle.addEventListener('change', () => {
+    previewEnabled = previewToggle.checked;
+    localStorage.setItem(PREVIEW_KEY, previewEnabled ? '1' : '0');
+    loadCurrentView();
+  });
 
-    if (error) {
-      fileListEl.innerHTML = `<div class="empty">加载失败：${error.message}</div>`;
+  function buildThumb(fileName, publicUrl) {
+    const icon = getFileIcon(fileName);
+    if (!previewEnabled) return `<span class="file-icon">${icon}</span>`;
+    const type = getFileType(fileName);
+    if (type === 'image') {
+      return `<a class="thumb-link" href="${publicUrl}" target="_blank" rel="noopener">
+                <img class="file-thumb" src="${publicUrl}" loading="lazy" alt="">
+              </a>`;
+    }
+    if (type === 'video') {
+      return `<video class="file-thumb" src="${publicUrl}" muted preload="metadata" playsinline></video>`;
+    }
+    return `<span class="file-icon">${icon}</span>`;
+  }
+
+  // ============================================================
+  // 面包屑
+  // ============================================================
+  function getCurrentPathLabel() {
+    return folderPath.length ? folderPath.map((f) => f.name).join(' / ') : '根目录';
+  }
+  function updateUploadTarget() {
+    uploadTarget.textContent = '上传到：' + getCurrentPathLabel();
+  }
+  function renderBreadcrumb() {
+    let html = `<span class="crumb ${folderPath.length === 0 ? 'current' : ''}" data-index="-1">🏠 根目录</span>`;
+    folderPath.forEach((f, i) => {
+      html += `<span class="crumb-sep">/</span>`;
+      html += `<span class="crumb ${i === folderPath.length - 1 ? 'current' : ''}" data-index="${i}">${escapeHtml(f.name)}</span>`;
+    });
+    breadcrumb.innerHTML = html;
+  }
+
+  breadcrumb.addEventListener('click', (e) => {
+    const crumb = e.target.closest('.crumb');
+    if (!crumb || crumb.classList.contains('current')) return;
+    const idx = Number(crumb.dataset.index);
+    if (idx === -1) {
+      folderPath = [];
+      currentFolderId = null;
+    } else {
+      folderPath = folderPath.slice(0, idx + 1);
+      currentFolderId = folderPath[folderPath.length - 1].id;
+    }
+    loadCurrentView();
+  });
+
+  // ============================================================
+  // 加载当前目录
+  // ============================================================
+  async function loadCurrentView() {
+    renderBreadcrumb();
+    updateUploadTarget();
+
+    const folderId = currentFolderId;
+
+    let folderQuery = supabase.from('share_folder').select('*');
+    folderQuery = folderId
+      ? folderQuery.eq('parent_id', folderId)
+      : folderQuery.is('parent_id', null);
+    folderQuery = folderQuery.order('create_time', { ascending: false });
+
+    let fileQuery = supabase.from('share_file').select('*');
+    fileQuery = folderId
+      ? fileQuery.eq('folder_id', folderId)
+      : fileQuery.is('folder_id', null);
+    fileQuery = fileQuery.order('create_time', { ascending: false });
+
+    const [foldersRes, filesRes] = await Promise.all([folderQuery, fileQuery]);
+
+    if (foldersRes.error || filesRes.error) {
+      const msg = foldersRes.error?.message || filesRes.error?.message || '加载失败';
+      itemList.innerHTML = `<div class="empty">加载失败：${escapeHtml(msg)}</div>`;
       return;
     }
-    if (!data || data.length === 0) {
-      fileListEl.innerHTML = '<div class="empty">暂无文件，登录后上传第一个文件吧</div>';
+
+    currentFolders = foldersRes.data || [];
+    currentFiles = filesRes.data || [];
+    renderItems(currentFolders, currentFiles);
+  }
+
+  function renderItems(folders, files) {
+    if (!folders.length && !files.length) {
+      itemList.innerHTML = '<div class="empty">这里是空的</div>';
       return;
     }
 
-    fileListEl.innerHTML = data.map((f) => {
+    let html = '';
+
+    for (const folder of folders) {
+      const isOwner =
+        currentUser && String(folder.creator_id) === String(currentUser.id);
+
+      html += `
+        <div class="item-row folder-item"
+             data-folder-id="${folder.id}"
+             data-folder-name="${escapeHtml(folder.folder_name)}">
+          <div class="item-thumb">
+            <span class="folder-icon-closed">📁</span>
+            <span class="folder-icon-open">📂</span>
+          </div>
+          <div class="item-info">
+            <div class="item-name" title="${escapeHtml(folder.folder_name)}">
+              ${escapeHtml(folder.folder_name)}
+            </div>
+            <div class="item-meta">文件夹 · ${formatTime(folder.create_time)}</div>
+          </div>
+          <div class="item-actions">
+            ${isOwner
+              ? `<button class="btn btn-secondary btn-sm"
+                         data-action="rename-folder" data-id="${folder.id}">重命名</button>` : ''}
+            <button class="btn btn-primary btn-sm"
+                    data-action="open-folder" data-id="${folder.id}">打开</button>
+            ${isOwner
+              ? `<button class="btn btn-danger btn-sm"
+                         data-action="delete-folder" data-id="${folder.id}">删除</button>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    for (const f of files) {
       const { data: urlData } = supabase.storage
         .from(BUCKET).getPublicUrl(f.storage_path);
       const publicUrl = urlData?.publicUrl || '#';
@@ -659,49 +1375,156 @@
       const isOwner =
         currentUser && String(f.uploader_id) === String(currentUser.id);
 
-      return `
-        <div class="file-item" data-id="${f.id}">
-          <div class="file-info">
-            <div class="file-nickname" title="${escapeHtml(f.file_nickname)}">
+      html += `
+        <div class="item-row file-item"
+             data-id="${f.id}"
+             ${isOwner ? 'draggable="true"' : ''}>
+          <div class="item-thumb">${buildThumb(f.file_name, publicUrl)}</div>
+          <div class="item-info">
+            <div class="item-name" title="${escapeHtml(f.file_nickname)}">
               ${escapeHtml(f.file_nickname)}
             </div>
-            <div class="file-meta">
+            <div class="item-meta">
               原名：${escapeHtml(f.file_name)} · ${formatTime(f.create_time)}
             </div>
           </div>
-          <div class="file-actions">
+          <div class="item-actions">
             ${isOwner
               ? `<button class="btn btn-secondary btn-sm"
-                         data-action="rename" data-id="${f.id}">重命名</button>`
-              : ''}
+                         data-action="rename-file" data-id="${f.id}">重命名</button>
+                 <button class="btn btn-danger btn-sm"
+                         data-action="delete-file" data-id="${f.id}">删除</button>` : ''}
             <a href="${publicUrl}" download="${escapeHtml(f.file_nickname)}"
                class="btn btn-primary btn-sm" target="_blank" rel="noopener">下载</a>
           </div>
         </div>
       `;
-    }).join('');
+    }
+
+    itemList.innerHTML = html;
   }
 
-  // 事件委托：重命名
-  fileListEl.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-action="rename"]');
-    if (!btn) return;
-    startRename(btn.dataset.id);
+  // ============================================================
+  // 拖拽移动文件
+  // ============================================================
+  itemList.addEventListener('dragstart', (e) => {
+    const fileRow = e.target.closest('.file-item');
+    if (!fileRow || fileRow.getAttribute('draggable') !== 'true') return;
+    draggingFileId = fileRow.dataset.id;
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', draggingFileId);
+    requestAnimationFrame(() => fileRow.classList.add('dragging'));
   });
 
-  function startRename(id) {
-    const row = fileListEl.querySelector(`.file-item[data-id="${id}"]`);
-    if (!row) return;
-    const nicknameEl = row.querySelector('.file-nickname');
-    if (!nicknameEl) return;
+  itemList.addEventListener('dragend', (e) => {
+    const fileRow = e.target.closest('.file-item');
+    if (fileRow) fileRow.classList.remove('dragging');
+    document.querySelectorAll('.drop-target').forEach((el) => el.classList.remove('drop-target'));
+    draggingFileId = null;
+  });
 
-    const oldName = nicknameEl.textContent.trim();
+  itemList.addEventListener('dragover', (e) => {
+    const folderRow = e.target.closest('.folder-item');
+    if (!folderRow || !draggingFileId) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    folderRow.classList.add('drop-target');
+  });
+
+  itemList.addEventListener('dragleave', (e) => {
+    const folderRow = e.target.closest('.folder-item');
+    if (!folderRow) return;
+    if (!folderRow.contains(e.relatedTarget)) {
+      folderRow.classList.remove('drop-target');
+    }
+  });
+
+  itemList.addEventListener('drop', async (e) => {
+    const folderRow = e.target.closest('.folder-item');
+    if (!folderRow) return;
+    const fileId = e.dataTransfer.getData('text/plain') || draggingFileId;
+    if (!fileId) return;
+    e.preventDefault();
+    folderRow.classList.remove('drop-target');
+    const folderId = folderRow.dataset.folderId;
+    await moveFileToFolder(fileId, folderId);
+  });
+
+  breadcrumb.addEventListener('dragover', (e) => {
+    if (!draggingFileId) return;
+    const crumb = e.target.closest('.crumb');
+    if (!crumb || crumb.classList.contains('current')) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    crumb.classList.add('drop-target');
+  });
+
+  breadcrumb.addEventListener('dragleave', (e) => {
+    const crumb = e.target.closest('.crumb');
+    if (crumb && !crumb.contains(e.relatedTarget)) {
+      crumb.classList.remove('drop-target');
+    }
+  });
+
+  breadcrumb.addEventListener('drop', async (e) => {
+    if (!draggingFileId) return;
+    const crumb = e.target.closest('.crumb');
+    if (!crumb || crumb.classList.contains('current')) return;
+    e.preventDefault();
+    crumb.classList.remove('drop-target');
+    const fileId = e.dataTransfer.getData('text/plain') || draggingFileId;
+    if (!fileId) return;
+    const idx = Number(crumb.dataset.index);
+    const targetFolderId = idx === -1 ? null : folderPath[idx].id;
+    await moveFileToFolder(fileId, targetFolderId);
+  });
+
+  async function moveFileToFolder(fileId, targetFolderId) {
+    if (!currentUser) { toast('请先登录'); return; }
+
+    if ((targetFolderId ?? null) === (currentFolderId ?? null)) {
+      toast('文件已在此目录');
+      draggingFileId = null;
+      return;
+    }
+
+    const row = itemList.querySelector(`.file-item[data-id="${fileId}"]`);
+    if (row) row.classList.add('moving');
+
+    await new Promise((r) => setTimeout(r, 230));
+
+    const { error } = await supabase
+      .from('share_file')
+      .update({
+        folder_id: targetFolderId,
+        update_time: new Date().toISOString(),
+      })
+      .eq('id', fileId);
+
+    draggingFileId = null;
+
+    if (error) {
+      toast('移动失败：' + error.message);
+      await loadCurrentView();
+      return;
+    }
+
+    toast('文件已移动');
+    await loadCurrentView();
+  }
+
+  // ============================================================
+  // 行内重命名
+  // ============================================================
+  function startInlineRename(row, oldName, onSave) {
+    const nameEl = row.querySelector('.item-name');
+    if (!nameEl) return;
 
     const input = document.createElement('input');
     input.type = 'text';
     input.className = 'rename-input';
     input.value = oldName;
-    nicknameEl.replaceWith(input);
+    nameEl.replaceWith(input);
     input.focus();
     input.select();
 
@@ -712,25 +1535,21 @@
       const newName = input.value.trim();
 
       if (save && newName && newName !== oldName) {
-        const ok = await saveRename(id, newName);
+        const ok = await onSave(newName);
         if (ok) {
-          const span = document.createElement('div');
-          span.className = 'file-nickname';
-          span.title = newName;
-          span.textContent = newName;
-          input.replaceWith(span);
-
-          const a = row.querySelector('a[download]');
-          if (a) a.setAttribute('download', newName);
+          const div = document.createElement('div');
+          div.className = 'item-name';
+          div.title = newName;
+          div.textContent = newName;
+          input.replaceWith(div);
           return;
         }
       }
-      // 取消或失败：恢复原样
-      const span = document.createElement('div');
-      span.className = 'file-nickname';
-      span.title = oldName;
-      span.textContent = oldName;
-      input.replaceWith(span);
+      const div = document.createElement('div');
+      div.className = 'item-name';
+      div.title = oldName;
+      div.textContent = oldName;
+      input.replaceWith(div);
     };
 
     input.addEventListener('keydown', (e) => {
@@ -740,29 +1559,171 @@
     input.addEventListener('blur', () => finish(true));
   }
 
-  async function saveRename(id, newName) {
-    const { error } = await supabase
+  // ============================================================
+  // 事件委托
+  // ============================================================
+  itemList.addEventListener('click', (e) => {
+    const actionBtn = e.target.closest('[data-action]');
+    if (actionBtn) {
+      e.stopPropagation();
+      const action = actionBtn.dataset.action;
+      const id = actionBtn.dataset.id;
+
+      if (action === 'open-folder') openFolderById(id);
+      else if (action === 'rename-folder') renameFolder(id);
+      else if (action === 'delete-folder') deleteFolder(id);
+      else if (action === 'rename-file') renameFile(id);
+      else if (action === 'delete-file') deleteFile(id);
+      return;
+    }
+
+    const folderRow = e.target.closest('.folder-item');
+    if (folderRow) {
+      const id = folderRow.dataset.folderId;
+      const name = folderRow.dataset.folderName;
+      openFolder(id, name);
+    }
+  });
+
+  function openFolder(id, name) {
+    folderPath.push({ id, name });
+    currentFolderId = id;
+    loadCurrentView();
+  }
+  function openFolderById(id) {
+    const folder = currentFolders.find((f) => String(f.id) === String(id));
+    if (!folder) return;
+    openFolder(folder.id, folder.folder_name);
+  }
+
+  function renameFolder(id) {
+    const folder = currentFolders.find((f) => String(f.id) === String(id));
+    if (!folder) return;
+    const row = itemList.querySelector(`.folder-item[data-folder-id="${id}"]`);
+    if (!row) return;
+
+    startInlineRename(row, folder.folder_name, async (newName) => {
+      const { error } = await supabase
+        .from('share_folder')
+        .update({
+          folder_name: newName,
+          update_time: new Date().toISOString(),
+        })
+        .eq('id', id);
+      if (error) { toast('重命名失败：' + error.message); return false; }
+      folder.folder_name = newName;
+      row.dataset.folderName = newName;
+      const inPath = folderPath.find((p) => String(p.id) === String(id));
+      if (inPath) { inPath.name = newName; renderBreadcrumb(); updateUploadTarget(); }
+      toast('已重命名');
+      return true;
+    });
+  }
+
+  async function deleteFolder(id) {
+    const folder = currentFolders.find((f) => String(f.id) === String(id));
+    if (!folder) return;
+
+    const ok = await showConfirm({
+      icon: '📁',
+      title: '删除文件夹',
+      desc: `确定删除文件夹 <strong>“${escapeHtml(folder.folder_name)}”</strong> 吗？<br><br>文件夹内的文件和子文件夹会移动到根目录，不会丢失。`,
+      okText: '删除',
+      okClass: 'btn-danger',
+    });
+    if (!ok) return;
+
+    const { error } = await supabase.from('share_folder').delete().eq('id', id);
+    if (error) { toast('删除失败：' + error.message); return; }
+    toast('文件夹已删除');
+    await loadCurrentView();
+  }
+
+  function renameFile(id) {
+    const row = itemList.querySelector(`.file-item[data-id="${id}"]`);
+    if (!row) return;
+    const nameEl = row.querySelector('.item-name');
+    if (!nameEl) return;
+    const oldName = nameEl.textContent.trim();
+
+    startInlineRename(row, oldName, async (newName) => {
+      const { error } = await supabase
+        .from('share_file')
+        .update({
+          file_nickname: newName,
+          update_time: new Date().toISOString(),
+        })
+        .eq('id', id);
+      if (error) { toast('重命名失败：' + error.message); return false; }
+      const a = row.querySelector('a[download]');
+      if (a) a.setAttribute('download', newName);
+      toast('已重命名');
+      return true;
+    });
+  }
+
+  async function deleteFile(id) {
+    if (!currentUser) { toast('请先登录'); return; }
+
+    const file = currentFiles.find((f) => String(f.id) === String(id));
+    if (!file) { toast('文件不存在'); return; }
+
+    if (String(file.uploader_id) !== String(currentUser.id)) {
+      toast('只能删除自己上传的文件');
+      return;
+    }
+
+    const ok = await showConfirm({
+      icon: '🗑️',
+      title: '删除文件',
+      desc: `确定删除文件 <strong>“${escapeHtml(file.file_nickname)}”</strong> 吗？<br><br>文件和存储中的实体都会删除，不可恢复。`,
+      okText: '删除',
+      okClass: 'btn-danger',
+    });
+    if (!ok) return;
+
+    const row = itemList.querySelector(`.file-item[data-id="${id}"]`);
+    if (row) row.classList.add('removing');
+
+    await new Promise((r) => setTimeout(r, 280));
+
+    const { error: dbErr } = await supabase
       .from('share_file')
-      .update({
-        file_nickname: newName,
-        update_time: new Date().toISOString(),
-      })
+      .delete()
       .eq('id', id);
 
-    if (error) {
-      toast('重命名失败：' + error.message);
-      return false;
+    if (dbErr) {
+      toast('删除失败：' + dbErr.message);
+      await loadCurrentView();
+      return;
     }
-    toast('已重命名');
-    return true;
+
+    if (file.storage_path) {
+      const { error: storageErr } = await supabase.storage
+        .from(BUCKET)
+        .remove([file.storage_path]);
+
+      if (storageErr) {
+        console.warn('Storage 删除失败：', storageErr.message);
+        toast('文件记录已删除，但存储实体清理失败');
+        await loadCurrentView();
+        return;
+      }
+    }
+
+    toast('文件已删除');
+    await loadCurrentView();
   }
 
   // ============================================================
   // 启动
   // ============================================================
   (function main() {
+    migrateOldKeys();
+    previewEnabled = localStorage.getItem(PREVIEW_KEY) === '1';
+    previewToggle.checked = previewEnabled;
     restoreSession();
-    loadFiles();
+    loadCurrentView();
   })();
 </script>
 
