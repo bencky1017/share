@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>共享文件</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #f4f6f8; color: #1a1a1a; padding: 20px;
+  }
+  .container { max-width: 900px; margin: 0 auto; }
+
+  header {
+    display: flex; justify-content: space-between; align-items: center;
+    background: #fff; padding: 16px 20px; border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.06); margin-bottom: 20px;
+  }
+  header h1 { font-size: 20px; }
+
+  .btn {
+    padding: 8px 16px; border: none; border-radius: 8px; cursor: pointer;
+    font-size: 14px; font-weight: 500; transition: opacity .2s;
+  }
+  .btn:hover { opacity: .85; }
+  .btn-primary { background: #2563eb; color: #fff; }
+  .btn-secondary { background: #e5e7eb; color: #374151; }
+  .btn-danger { background: #ef4444; color: #fff; }
+  .btn-sm { padding: 4px 10px; font-size: 12px; }
+
+  .upload-card {
+    background: #fff; border-radius: 12px; padding: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.06); margin-bottom: 20px;
+  }
+  .upload-card h2 { font-size: 16px; margin-bottom: 14px; }
+  .drop-zone {
+    border: 2px dashed #cbd5e1; border-radius: 10px; padding: 30px 20px;
+    text-align: center; color: #64748b; cursor: pointer;
+    transition: border-color .2s, background .2s; margin-bottom: 12px;
+  }
+  .drop-zone.drag-over { border-color: #2563eb; background: #eff6ff; }
+  .drop-zone p { font-size: 14px; }
+  .drop-zone .hint { font-size: 12px; margin-top: 4px; color: #94a3b8; }
+
+  .nickname-row { display: flex; gap: 10px; margin-bottom: 12px; }
+  .nickname-row input {
+    flex: 1; padding: 10px 12px; border: 1px solid #d1d5db;
+    border-radius: 8px; font-size: 14px; outline: none;
+  }
+  .nickname-row input:focus { border-color: #2563eb; }
+
+  .file-card {
+    background: #fff; border-radius: 12px; padding: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.06);
+  }
+  .file-card h2 { font-size: 16px; margin-bottom: 14px; }
+  .file-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 0; border-bottom: 1px solid #f1f5f9; gap: 10px;
+  }
+  .file-item:last-child { border-bottom: none; }
+  .file-info { min-width: 0; flex: 1; }
+  .file-nickname {
+    font-weight: 500; font-size: 14px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .file-meta { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.4);
+    display: none; justify-content: center; align-items: center;
+    z-index: 100; padding: 16px;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal {
+    background: #fff; border-radius: 14px; padding: 28px 24px;
+    width: 100%; max-width: 380px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.15);
+  }
+  .modal h2 { font-size: 18px; margin-bottom: 20px; text-align: center; }
+  .modal .form-group { margin-bottom: 14px; }
+  .modal label { display: block; font-size: 13px; color: #64748b; margin-bottom: 5px; }
+  .modal input[type="text"],
+  .modal input[type="password"] {
+    width: 100%; padding: 10px 12px; border: 1px solid #d1d5db;
+    border-radius: 8px; font-size: 14px; outline: none;
+  }
+  .modal input:focus { border-color: #2563eb; }
+
+  .checkbox-row {
+    display: flex; align-items: center; gap: 6px;
+    margin: 4px 0 16px; font-size: 13px; color: #475569;
+    cursor: pointer; user-select: none;
+  }
+  .checkbox-row input { cursor: pointer; }
+
+  .modal-switch {
+    text-align: center; font-size: 13px; color: #64748b; margin-top: 14px;
+  }
+  .modal-switch a { color: #2563eb; cursor: pointer; text-decoration: none; }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: #1e293b; color: #fff; padding: 10px 20px;
+    border-radius: 8px; font-size: 14px; z-index: 200;
+    opacity: 0; transition: opacity .3s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+
+  .empty { text-align: center; color: #94a3b8; font-size: 14px; padding: 30px 0; }
+
+  @media (max-width: 600px) {
+    .nickname-row { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>📁 共享文件</h1>
+    <div id="userArea">
+      <button class="btn btn-primary" id="showLoginBtn">登录 / 注册</button>
+    </div>
+  </header>
+
+  <div class="upload-card" id="uploadArea" style="display:none;">
+    <h2>上传文件</h2>
+    <div class="drop-zone" id="dropZone">
+      <p>点击选择文件，或将文件拖拽到这里</p>
+      <p class="hint">支持多个文件同时上传</p>
+      <input type="file" id="fileInput" multiple hidden>
+    </div>
+    <div class="nickname-row">
+      <input type="text" id="nicknameInput" placeholder="文件昵称（可选，留空则使用原文件名）">
+      <button class="btn btn-primary" id="uploadBtn">上传</button>
+    </div>
+  </div>
+
+  <div class="file-card">
+    <h2>文件列表</h2>
+    <div id="fileList"><div class="empty">加载中…</div></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="authModal">
+  <div class="modal">
+    <h2 id="modalTitle">登录</h2>
+
+    <div id="loginForm">
+      <div class="form-group">
+        <label>用户名</label>
+        <input type="text" id="loginUsername" placeholder="输入用户名">
+      </div>
+      <div class="form-group">
+        <label>密码</label>
+        <input type="password" id="loginPassword" placeholder="输入密码">
+      </div>
+      <label class="checkbox-row" id="rememberRow">
+        <input type="checkbox" id="rememberCheck"> 记住密码
+      </label>
+      <button class="btn btn-primary" id="loginBtn" style="width:100%;">登录</button>
+      <div class="modal-switch">
+        没有账号？<a id="switchToRegister">去注册</a>
+      </div>
+    </div>
+
+    <div id="registerForm" style="display:none;">
+      <div class="form-group">
+        <label>用户名</label>
+        <input type="text" id="regUsername" placeholder="设置用户名">
+      </div>
+      <div class="form-group">
+        <label>密码</label>
+        <input type="password" id="regPassword" placeholder="设置密码（至少 6 位）">
+      </div>
+      <div class="form-group">
+        <label>确认密码</label>
+        <input type="password" id="regPasswordConfirm" placeholder="再次输入密码">
+      </div>
+      <button class="btn btn-primary" id="registerBtn" style="width:100%;">注册</button>
+      <div class="modal-switch">
+        已有账号？<a id="switchToLogin">去登录</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ============================================================
+  // 配置
+  // ============================================================
+  const SUPABASE_URL = 'https://kdhlsnutrvlcxpnptjfp.supabase.co/';
+  const SUPABASE_ANON_KEY = 'sb_publishable_ymwqM7EwdVuXKwNRdF8MRA_Ncxaffe_';
+  const BUCKET = 'share-files';
+
+  // 按你的要求：不使用 const 声明
+  supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: {
+      storage: window.localStorage,
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true,
+    },
+  });
+
+  // ============================================================
+  // DOM 引用
+  // ============================================================
+  const $ = (s) => document.querySelector(s);
+  const userArea = $('#userArea');
+  const uploadArea = $('#uploadArea');
+  const dropZone = $('#dropZone');
+  const fileInput = $('#fileInput');
+  const nicknameInput = $('#nicknameInput');
+  const uploadBtn = $('#uploadBtn');
+  const fileListEl = $('#fileList');
+  const authModal = $('#authModal');
+  const modalTitle = $('#modalTitle');
+  const loginForm = $('#loginForm');
+  const registerForm = $('#registerForm');
+  const toastEl = $('#toast');
+
+  let currentUser = null;
+  let selectedFiles = [];
+
+  // ============================================================
+  // 工具函数
+  // ============================================================
+  function toast(msg, duration = 2500) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => toastEl.classList.remove('show'), duration);
+  }
+
+  function formatTime(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function sanitizeFileName(name) {
+    return name.replace(/[^\w.\-\u4e00-\u9fa5]/g, '_');
+  }
+
+  function usernameToEmail(username) {
+    return username.trim().toLowerCase() + '@share.local';
+  }
+
+  // ============================================================
+  // 认证
+  // ============================================================
+  async function initAuth() {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session?.user) {
+      await setUserFromSession(session.user);
+    } else {
+      showGuest();
+    }
+
+    supabase.auth.onAuthStateChange(async (event, session) => {
+      if (event === 'SIGNED_OUT') {
+        currentUser = null;
+        showGuest();
+      } else if (session?.user && !currentUser) {
+        await setUserFromSession(session.user);
+      }
+    });
+  }
+
+  async function setUserFromSession(authUser) {
+    const { data } = await supabase
+      .from('share_user')
+      .select('username')
+      .eq('id', authUser.id)
+      .single();
+
+    let username = data?.username;
+    if (!username) {
+      username = authUser.email?.split('@')[0] || '用户';
+    }
+
+    currentUser = { id: authUser.id, email: authUser.email, username };
+    showLoggedIn();
+  }
+
+  function showGuest() {
+    userArea.innerHTML = `<button class="btn btn-primary" id="showLoginBtn">登录 / 注册</button>`;
+    $('#showLoginBtn').onclick = () => openModal('login');
+    uploadArea.style.display = 'none';
+  }
+
+  function showLoggedIn() {
+    userArea.innerHTML = `
+      <span style="margin-right:12px;font-size:14px;color:#475569;">
+        👤 ${currentUser.username}
+      </span>
+      <button class="btn btn-secondary btn-sm" id="logoutBtn">退出</button>
+    `;
+    $('#logoutBtn').onclick = logout;
+    uploadArea.style.display = 'block';
+  }
+
+  async function logout() {
+    await supabase.auth.signOut();
+    currentUser = null;
+    showGuest();
+    toast('已退出登录');
+  }
+
+  // ============================================================
+  // 登录 / 注册模态框
+  // ============================================================
+  function openModal(mode) {
+    authModal.classList.add('active');
+    switchModal(mode);
+  }
+
+  function closeModal() {
+    authModal.classList.remove('active');
+    ['loginUsername','loginPassword','regUsername','regPassword','regPasswordConfirm'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+  }
+
+  function switchModal(mode) {
+    if (mode === 'login') {
+      modalTitle.textContent = '登录';
+      loginForm.style.display = 'block';
+      registerForm.style.display = 'none';
+      const saved = localStorage.getItem('remembered_username');
+      if (saved) {
+        $('#loginUsername').value = saved;
+        $('#rememberCheck').checked = true;
+      }
+    } else {
+      modalTitle.textContent = '注册';
+      loginForm.style.display = 'none';
+      registerForm.style.display = 'block';
+    }
+  }
+
+  $('#rememberRow').addEventListener('click', (e) => {
+    if (e.target.tagName !== 'INPUT') {
+      const cb = $('#rememberCheck');
+      cb.checked = !cb.checked;
+    }
+  });
+
+  $('#switchToRegister').onclick = () => switchModal('register');
+  $('#switchToLogin').onclick = () => switchModal('login');
+
+  authModal.addEventListener('click', (e) => {
+    if (e.target === authModal) closeModal();
+  });
+
+  $('#registerBtn').onclick = async () => {
+    const username = $('#regUsername').value.trim();
+    const password = $('#regPassword').value;
+    const confirm = $('#regPasswordConfirm').value;
+
+    if (!username) { toast('请输入用户名'); return; }
+    if (password.length < 6) { toast('密码至少 6 位'); return; }
+    if (password !== confirm) { toast('两次密码不一致'); return; }
+
+    const email = usernameToEmail(username);
+
+    const { data: authData, error: authError } = await supabase.auth.signUp({
+      email,
+      password,
+    });
+
+    if (authError) {
+      toast('注册失败：' + authError.message);
+      return;
+    }
+
+    if (!authData.user) {
+      toast('注册异常，请稍后重试');
+      return;
+    }
+
+    const { error: profileError } = await supabase.from('share_user').insert({
+      id: authData.user.id,
+      username: username,
+    });
+
+    if (profileError) {
+      toast('注册失败：' + profileError.message);
+      return;
+    }
+
+    if (authData.session) {
+      await setUserFromSession(authData.user);
+      toast('注册成功，已自动登录');
+      closeModal();
+    } else {
+      toast('注册成功，请检查邮箱确认（或关闭邮箱确认后直接登录）');
+      switchModal('login');
+    }
+  };
+
+  $('#loginBtn').onclick = async () => {
+    const username = $('#loginUsername').value.trim();
+    const password = $('#loginPassword').value;
+    const remember = $('#rememberCheck').checked;
+
+    if (!username || !password) { toast('请输入用户名和密码'); return; }
+
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: usernameToEmail(username),
+      password,
+    });
+
+    if (error) {
+      toast('登录失败：' + error.message);
+      return;
+    }
+
+    if (remember) {
+      localStorage.setItem('remembered_username', username);
+    } else {
+      localStorage.removeItem('remembered_username');
+    }
+
+    await setUserFromSession(data.user);
+    toast('登录成功');
+    closeModal();
+  };
+
+  // ============================================================
+  // 文件上传
+  // ============================================================
+  document.addEventListener('click', (e) => {
+    if (e.target.id === 'showLoginBtn') openModal('login');
+  });
+
+  dropZone.addEventListener('click', () => fileInput.click());
+
+  dropZone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropZone.classList.add('drag-over');
+  });
+
+  dropZone.addEventListener('dragleave', () => {
+    dropZone.classList.remove('drag-over');
+  });
+
+  dropZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropZone.classList.remove('drag-over');
+    const files = Array.from(e.dataTransfer.files);
+    if (files.length) {
+      selectedFiles = files;
+      toast(`已选择 ${files.length} 个文件`);
+    }
+  });
+
+  fileInput.addEventListener('change', () => {
+    selectedFiles = Array.from(fileInput.files);
+    if (selectedFiles.length) {
+      toast(`已选择 ${selectedFiles.length} 个文件`);
+    }
+  });
+
+  uploadBtn.onclick = async () => {
+    if (!currentUser) { toast('请先登录'); return; }
+    if (!selectedFiles.length) { toast('请先选择文件'); return; }
+
+    uploadBtn.disabled = true;
+    uploadBtn.textContent = '上传中…';
+
+    const nicknameRaw = nicknameInput.value.trim();
+
+    for (const file of selectedFiles) {
+      try {
+        const originalName = file.name;
+        const ext = originalName.includes('.') ? '.' + originalName.split('.').pop() : '';
+        const safeName = sanitizeFileName(originalName.replace(/\.[^.]+$/, '')) + ext;
+        const storagePath = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}_${safeName}`;
+
+        const { error: uploadError } = await supabase.storage
+          .from(BUCKET)
+          .upload(storagePath, file, {
+            cacheControl: '3600',
+            upsert: false,
+          });
+
+        if (uploadError) throw uploadError;
+
+        const nickname = nicknameRaw || originalName;
+        const { error: dbError } = await supabase.from('share_file').insert({
+          file_name: originalName,
+          file_nickname: nickname,
+          storage_path: storagePath,
+          uploader_id: currentUser.id,
+        });
+
+        if (dbError) throw dbError;
+
+        toast(`“${nickname}”上传成功`);
+      } catch (err) {
+        toast(`上传失败：${err.message || err}`);
+      }
+    }
+
+    selectedFiles = [];
+    fileInput.value = '';
+    nicknameInput.value = '';
+    uploadBtn.disabled = false;
+    uploadBtn.textContent = '上传';
+
+    await loadFiles();
+  };
+
+  // ============================================================
+  // 加载文件列表
+  // ============================================================
+  async function loadFiles() {
+    const { data, error } = await supabase
+      .from('share_file')
+      .select('*')
+      .order('create_time', { ascending: false });
+
+    if (error) {
+      fileListEl.innerHTML = `<div class="empty">加载失败：${error.message}</div>`;
+      return;
+    }
+
+    if (!data || data.length === 0) {
+      fileListEl.innerHTML = '<div class="empty">暂无文件，登录后上传第一个文件吧</div>';
+      return;
+    }
+
+    fileListEl.innerHTML = data.map((f) => {
+      const { data: urlData } = supabase.storage
+        .from(BUCKET)
+        .getPublicUrl(f.storage_path);
+
+      const publicUrl = urlData?.publicUrl || '#';
+
+      return `
+        <div class="file-item">
+          <div class="file-info">
+            <div class="file-nickname" title="${escapeHtml(f.file_nickname)}">
+              ${escapeHtml(f.file_nickname)}
+            </div>
+            <div class="file-meta">
+              原名：${escapeHtml(f.file_name)} · ${formatTime(f.create_time)}
+            </div>
+          </div>
+          <a href="${publicUrl}" download="${escapeHtml(f.file_nickname)}"
+             class="btn btn-primary btn-sm" target="_blank" rel="noopener">
+            下载
+          </a>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  // ============================================================
+  // 启动
+  // ============================================================
+  (async function main() {
+    await initAuth();
+    await loadFiles();
+  })();
+</script>
+
+</body>
+</html>
