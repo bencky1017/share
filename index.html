@@ -97,6 +97,7 @@
   }
   .drop-zone p { font-size: 14px; }
   .drop-zone .hint { font-size: 12px; margin-top: 4px; color: #94a3b8; }
+  .drop-zone .limit { font-size: 12px; margin-top: 6px; color: #f59e0b; font-weight: 500; }
 
   .pending-wrap { margin-top: 4px; }
   .pending-header {
@@ -377,6 +378,7 @@
     border-radius: 8px; font-size: 14px; z-index: 200;
     opacity: 0; transition: opacity .3s, transform .3s; pointer-events: none;
     transform: translate(-50%, 12px);
+    max-width: 90%; text-align: center;
   }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
@@ -389,7 +391,6 @@
     header { padding: 12px 16px; }
     header h1 { font-size: 18px; margin-right: 8px; }
     
-    /* 修复头像区域显示不全（变成正圆形，取消多余边距） */
     .user-area { gap: 6px; }
     .user-profile {
       padding: 2px;
@@ -399,7 +400,6 @@
     .user-name { display: none; }
     .user-profile:hover { transform: none; box-shadow: none; background: #fff; border-color: #e2e8f0; }
 
-    /* 防止 iOS 输入框聚焦时页面放大 */
     input[type="text"], input[type="password"], .pending-nickname, .rename-input {
       font-size: 16px !important;
     }
@@ -440,6 +440,7 @@
     <div class="drop-zone" id="dropZone">
       <p>点击选择文件，或将文件拖拽到这里</p>
       <p class="hint">支持多个文件同时上传，每个文件可单独填写昵称</p>
+      <p class="limit">⚠️ 单文件大小不能超过 50MB</p>
       <input type="file" id="fileInput" multiple hidden>
     </div>
 
@@ -578,6 +579,9 @@
   const SESSION_KEY = LS_PREFIX + 'session_user';
   const PREVIEW_KEY = LS_PREFIX + 'preview_enabled';
   const REMEMBER_KEY = LS_PREFIX + 'remember';
+
+  // 单文件大小限制：50MB
+  const MAX_FILE_SIZE = 50 * 1024 * 1024;
 
   supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -1186,7 +1190,16 @@
 
   function addFiles(files) {
     let added = 0;
+    let tooLarge = [];
+    
     for (const f of files) {
+      // 1. 检查大小限制
+      if (f.size > MAX_FILE_SIZE) {
+        tooLarge.push(f.name);
+        continue;
+      }
+
+      // 2. 查重
       const dup = selectedFiles.some(
         (s) => s.file.name === f.name &&
                s.file.size === f.size &&
@@ -1197,9 +1210,20 @@
         added++;
       }
     }
+
     renderPending();
-    if (added) toast(`已选择 ${selectedFiles.length} 个文件`);
-    else toast('文件已在待上传列表中');
+
+    if (tooLarge.length > 0) {
+      if (tooLarge.length === 1) {
+        toast(`"${tooLarge[0]}" 超过 50MB，已被跳过`);
+      } else {
+        toast(`有 ${tooLarge.length} 个文件超过 50MB，已被跳过`);
+      }
+    } else if (added > 0) {
+      toast(`已添加 ${added} 个文件`);
+    } else if (files.length > 0) {
+      toast('文件已在待上传列表中');
+    }
   }
 
   // ============================================================
